@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>السرد: معاينة</title>
+<style>
+:root{--g:#2f855a;--line:#e3e7ee;--ink:#1f2933;--soft:#e8f5ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo","Geeza Pro",system-ui,sans-serif;background:#f6f8fb;color:var(--ink);line-height:1.7}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 18px}
+h1{font-size:20px;margin:0}header p{margin:0;color:#667;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin:12px 0}
+h2{font-size:20px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;background:#f0f3f7;border-radius:14px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:11px;background:transparent;font:inherit;font-size:15px;color:#556;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stage{position:relative}
+.big{width:100%;max-width:520px;aspect-ratio:1;display:block;margin:0 auto;border:1px solid var(--line);border-radius:18px;background:#fff}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0}
+.arrow{width:64px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#445}
+.arrow svg{width:28px;height:28px}.arrow:disabled{opacity:.35}
+.dots{display:flex;gap:6px}
+.dot{width:40px;height:40px;border-radius:999px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer;position:relative}
+.dot[aria-current=true]{border-color:var(--ink)}
+.dot.done{background:var(--soft);border-color:var(--g);color:var(--g)}
+.say{background:#fff8e6;border-radius:14px;padding:10px 14px;font-size:19px;font-weight:600;text-align:center;margin-top:8px}
+.say small{display:block;font-size:13px;color:#8a6d1f;font-weight:400}
+.mark{width:100%;min-height:54px;border:2px solid var(--g);border-radius:16px;background:#fff;color:var(--g);font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-top:10px}
+.mark svg{width:22px;height:22px;transition:transform .2s}
+.mark[aria-expanded=true] svg{transform:rotate(180deg)}
+.panel{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:10px 12px;margin-top:-8px;padding-top:16px}
+.panel[hidden]{display:none}
+.lbl{font-size:13px;color:#667;margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:16px;padding:4px 14px;text-align:right;cursor:pointer}
+.chip small{display:block;color:#778;font-size:12px}
+.chip.part{flex:1 1 200px}
+.chip[aria-pressed=true]{background:var(--soft);border-color:var(--g)}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;color:#445}
+.count{display:flex;align-items:center;gap:10px;margin-top:10px}
+.btn{width:64px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn svg{width:30px;height:30px}.btn.a{border-color:var(--g);color:var(--g)}.btn.c{border-color:#c53030;color:#c53030}
+.btn[aria-pressed=true].a{background:var(--soft)}.btn[aria-pressed=true].c{background:#fdecec}
+.q{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.q .t{flex:1;font-size:17px}.q .t small{display:block;color:var(--g);font-size:13px}
+.sum{display:flex;flex-wrap:wrap;gap:10px}
+.sum div{background:#f3f6fa;border-radius:12px;padding:8px 14px;font-size:15px}.sum b{font-size:20px}
+.hint{font-size:14px;color:#667;margin:0 0 8px}
+</style></head><body>
+<header><h1>السرد «احكيلي قصة»: معاينة (مسودة 2)</h1><p>صورة وحدة كبيرة للطفل · تحتها زر «علّم» بيفتح أجزاء هالصورة بس · الضغط شغّال للتجربة</p></header>
+<main id="list"></main>
+<script src="items.js"></script>
+<script>
+const SV={plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+minus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'};
+const ST={};
+function render(){let h='';for(const s of STORIES){const st=ST[s.id]||(ST[s.id]={tab:s.model?'model':'child',pic:1,open:false,parts:new Set(),links:new Set(),feel:new Set(),err:0,q:{}});
+ const tabs=s.model?[['model','1. أنا بحكي'],['child','2. الطفل بيعيد'],['q','3. الأسئلة'],['sum','النتيجة']]:[['child','1. الطفل بيحكي'],['q','2. الأسئلة'],['sum','النتيجة']];
+ h+=`<section class="card" data-s="${s.id}"><h2>القصة ${s.id}: «${s.title}»</h2><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${st.tab===k}">${l}</button>`).join('')}</div>`;
+ if(st.tab==='model'||st.tab==='child'){const p=st.pic,here=s.parts.filter(x=>x[0]===p);
+  h+=`<img class="big" src="img/${s.id.toLowerCase()}${p}.webp" alt="صورة ${p}">`;
+  h+=`<div class="nav"><button class="arrow" data-go="-1" aria-label="الصورة اللي قبل" ${p===1?'disabled':''}>${SV.prev}</button><div class="dots">${[1,2,3,4,5,6].map(i=>`<button class="dot ${st.tab==='child'&&s.parts.some(x=>x[0]===i&&st.parts.has(x[2]+i))?'done':''}" data-pic="${i}" aria-current="${i===p}" aria-label="صورة ${i}">${i}</button>`).join('')}</div><button class="arrow" data-go="1" aria-label="الصورة اللي بعد" ${p===6?'disabled':''}>${SV.next}</button></div>`;
+  if(st.tab==='model')h+=`<div class="say"><small>إنت بتقول:</small>${s.model[p-1]}</div>`;
+  else{h+=`<button class="mark" data-open aria-expanded="${st.open}">علّم اللي قالو عن الصورة ${p} ${SV.chev}</button><div class="panel" ${st.open?'':'hidden'}>`;
+   let g=null;for(const [,grp,name,ok] of here){if(grp!==g){if(g)h+='</div>';h+=`<div class="lbl">${grp}</div><div class="chips">`;g=grp;}h+=`<button class="chip part" data-part="${name+p}" aria-pressed="${st.parts.has(name+p)}">${name}<small>${ok}</small></button>`;}
+   h+=`</div><details><summary>كلمات الربط والمشاعر (${st.links.size+st.feel.size})</summary><div class="lbl">كلمات الربط</div><div class="chips">${LINKS.map(w=>`<button class="chip" data-link="${w}" aria-pressed="${st.links.has(w)}">${w}</button>`).join('')}</div><div class="lbl">المشاعر والتفكير</div><div class="chips">${FEEL.map(w=>`<button class="chip" data-feel="${w}" aria-pressed="${st.feel.has(w)}">${w}</button>`).join('')}</div></details>`;
+   h+=`<div class="count"><button class="btn a" data-err aria-label="خطأ قواعد واحد زيادة">${SV.plus}</button><span>أخطاء القواعد: <b>${st.err}</b></span></div></div>`;}
+ } else if(st.tab==='q'){h+=`<p class="hint">بعد ما يخلّص القصة. + صح، − غلط.</p>`;s.questions.forEach(([q,a],i)=>{h+=`<div class="q"><div class="t">${q}<small>${a}</small></div><button class="btn a" data-q="${i}" data-v="1" aria-label="صح" aria-pressed="${st.q[i]===1}">${SV.plus}</button><button class="btn c" data-q="${i}" data-v="0" aria-label="غلط" aria-pressed="${st.q[i]===0}">${SV.minus}</button></div>`;});}
+ else{const on=s.parts.filter(x=>st.parts.has(x[2]+x[0]));const eps=[...new Set(s.parts.map(x=>x[1]).filter(g=>g!=='البداية'))];
+  const lvl=eps.map(g=>{const n=['الهدف','المحاولة','النتيجة'].filter(k=>on.some(x=>x[1]===g&&x[2]===k)).length;return `${g==='الحلقة'?'الحلقة':g.split(':')[0]}: <b>${n===3?'كاملة':n===2?'ناقصة':'تسلسل بس'}</b>`;});
+  h+=`<div class="sum"><div>أجزاء القصة <b>${on.length} / ${s.parts.length}</b></div>${lvl.map(l=>`<div>${l}</div>`).join('')}<div>كلمات الربط <b>${st.links.size}</b></div><div>المشاعر والتفكير <b>${st.feel.size}</b></div><div>أخطاء القواعد <b>${st.err}</b></div><div>الفهم <b>${Object.values(st.q).filter(v=>v===1).length} / ${s.questions.length}</b></div></div>`;}
+ h+=`</section>`;}
+ document.getElementById('list').innerHTML=h;}
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const sec=b.closest('[data-s]'),st=ST[sec.dataset.s];const d=b.dataset;
+ if(d.tab){st.tab=d.tab;st.open=false;}
+ else if(d.go){st.pic=Math.min(6,Math.max(1,st.pic+ +d.go));st.open=false;}
+ else if(d.pic){st.pic=+d.pic;st.open=false;}
+ else if('open' in d)st.open=!st.open;
+ else if(d.part){st.parts.has(d.part)?st.parts.delete(d.part):st.parts.add(d.part);}
+ else if(d.link){st.links.has(d.link)?st.links.delete(d.link):st.links.add(d.link);}
+ else if(d.feel){st.feel.has(d.feel)?st.feel.delete(d.feel):st.feel.add(d.feel);}
+ else if('err' in d)st.err++;
+ else if(d.q){st.q[d.q]=+d.v;}
+ const det=sec.querySelector('details');const keep=det&&det.open;render();if(keep){const n=document.querySelector(`[data-s="${sec.dataset.s}"] details`);if(n)n.open=true;}});
+render();
+</script></body></html>

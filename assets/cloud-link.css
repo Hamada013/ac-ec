@@ -1,0 +1,20 @@
+/* The clinic case-file panel on the report page, the case picker and the ?case= banner (assets/cloud-link.js). */
+.cloud-link{max-width:800px;margin:0 auto 12px}
+.cloud-link-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cloud-link-head>div:not(.cloud-link-actions){flex:1 1 220px;min-width:0}
+.cloud-link-head p{color:var(--muted);font-size:.9rem}
+.cloud-link-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ac-soft);color:var(--ac)}
+.cloud-link-icon svg,.cloud-link-actions svg,.cloud-dialog .icon-btn svg{width:22px;height:22px}
+.cloud-link-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cloud-link-actions button{display:inline-flex;align-items:center;gap:8px;padding:0 16px}
+.cloud-link-note{font-size:.9rem}
+.cloud-link-note:empty{display:none}
+.cloud-dialog{display:grid;gap:12px}
+.cloud-dialog:not([open]){display:none}
+.cloud-cases{display:grid;gap:8px;max-height:min(52vh,420px);overflow:auto}
+.cloud-case{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:6px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:start}
+.cloud-case bdi{color:var(--muted);font-size:.9rem}
+.cloud-case[aria-pressed="true"]{background:var(--ec-soft);border-color:#9bcfba}
+.cloud-banner{max-width:800px;margin:12px auto 0;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cloud-banner:empty{display:none}
+@media print{.cloud-link,.cloud-banner{display:none!important}}

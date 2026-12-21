@@ -1,0 +1,41 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المفردات: معاينة البنود</title>
+<style>
+:root{--ink:#22313d;--muted:#5d6b78;--line:#e2e9ee;--bg:#f7f9fb;--ok:#2f8a60;--ok-soft:#e3f5ec;--ac:#3f7ea6;--ac-soft:#e7f1f8;--ec:#3c9478;--ec-soft:#e4f4ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+header{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.2rem;margin:0}header p{margin:0;color:var(--muted);font-size:.9rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}nav a{padding:6px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:.9rem;background:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h2{font-size:1.1rem;margin:28px 4px 10px}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;display:grid;gap:10px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.n{font-weight:700;background:#eef2f5;border-radius:8px;padding:2px 8px;direction:ltr}
+.age{background:#fff3e4;color:#8a5a22;border-radius:999px;padding:2px 10px;font-size:.85rem;direction:ltr}
+.type{border-radius:999px;padding:2px 10px;font-size:.85rem}.type.C{background:var(--ac-soft);color:#2c6184}.type.P{background:var(--ec-soft);color:#28735b}
+.prompt{font-size:1.25rem;font-weight:600}
+.target{font-size:.95rem;color:var(--muted)}.target b{color:var(--ok);background:var(--ok-soft);border-radius:8px;padding:1px 8px}
+.cards{display:flex;gap:10px;flex-wrap:wrap}
+.card{width:170px;height:170px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:8px;display:grid;gap:4px;position:relative}
+.card.t{border:3px solid var(--ok)}
+.card.t::after{content:"الهدف";position:absolute;top:-10px;inset-inline-start:10px;background:var(--ok);color:#fff;font-size:.72rem;border-radius:999px;padding:0 8px}
+.card.c1{grid-template-columns:1fr}.card.c2{grid-template-columns:1fr 1fr;align-items:center}.card.c3,.card.c4{grid-template-columns:1fr 1fr}
+.card img{width:100%;height:100%;min-height:0;object-fit:contain}
+.card.c2 img{height:auto}
+.card.help{width:120px;height:120px;border-style:dashed;background:#fffbea}.card.scene{width:300px;height:170px;border-style:dashed}.card.scene img{object-fit:cover;border-radius:10px}.card.small img{transform:scale(.62)}.card.big img{transform:scale(1)}
+.card.miss{border:2px dashed #c9a24a;background:#fffaf0;place-items:center;text-align:center;color:#8a5a22;font-size:.9rem;grid-template-columns:1fr}
+.card:has(.lbl){padding-bottom:22px}.card .lbl{position:absolute;bottom:2px;inset-inline:0;text-align:center;font-size:.75rem;color:var(--muted)}
+.none{color:var(--muted);font-size:.9rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin:6px 4px}
+.words{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.words table{width:100%;border-collapse:collapse;font-size:15px}.words td,.words th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right;vertical-align:top}.opt{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:2px}.opt.first{background:#e8f5ee;border-color:#2f855a}.wn{color:#667;font-size:13px}</style></head><body>
+<header><div><h1>المفردات: معاينة البنود (مسودة 1)</h1><p>100 بند · الصور من كلمة وجملة · الإطار الأخضر = الهدف (للمعالج فقط)</p></div><nav id="nav"></nav></header>
+<main><div class="legend"><span><span class="type C">الطفل يلمس</span> الفهم: الطفل يلمس الصورة، التطبيق يصحح</span><span><span class="type P">أنت تقيّم</span> التعبير: تضغط ✓ أو ✗</span><span>الإطار المتقطع = صورة ناقصة في مكتباتنا</span></div><div id="list"></div></main>
+<script src="data.js"></script>
+<script>
+const PARTS={A:'أ. فهم الكلمات: الطفل يلمس 1 من 4',B:'ب. تسمية الصور',C:'ج. فهم الأفعال: نفس الولد، الفعل بس بيتغيّر',B2:'د. تسمية الأفعال',D:'هـ. فهم الصفات',D2:'و. تسمية الصفات: العكس',E:'ز. اسم المجموعة'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const card=([k,count=1,t,label='',size=''])=>k?`<div class="card c${Math.min(count,4)} ${t?'t':''} ${size}">${Array.from({length:count},()=>`<img src="img/${k}.webp" alt="">`).join('')}${label?`<span class="lbl">${esc(label)}</span>`:''}</div>`
+ :`<div class="card miss ${t?'t':''}">صورة ناقصة<br><b>${esc(label)}</b></div>`;
+let html='';for(const p of Object.keys(PARTS)){html+=`<h2 id="p${p}">${PARTS[p]}</h2>`;for(const [n,part,age,type,prompt,target,cards] of ITEMS.filter(i=>i[1]===p))html+=`<article class="item"><div class="top"><span class="n">${n}</span><span class="age">${age}</span><span class="type ${type}">${type==='C'?'الطفل يلمس':'أنت تقيّم'}</span></div><div class="prompt">${esc(prompt)}</div><div class="target">الجواب: <b>${esc(target)}</b></div>${cards.length?`<div class="cards">${cards.map(card).join('')}</div>`:'<p class="none">بدون صورة: سؤال شفهي</p>'}</article>`;}
+document.getElementById('list').innerHTML=html;document.getElementById('nav').innerHTML=Object.entries(PARTS).map(([k,v])=>`<a href="#p${k}">${v.split('.')[0]}</a>`).join('');
+</script></body></html>

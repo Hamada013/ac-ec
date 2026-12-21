@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الوعي الصوتي: معاينة</title>
+<style>
+:root{--g:#2f855a;--line:#e3e7ee;--ink:#1f2933;--soft:#e8f5ee}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:"Cairo","Geeza Pro",system-ui,sans-serif;background:#f6f8fb;color:var(--ink);line-height:1.5;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);height:100dvh}
+.say{overflow-wrap:anywhere}
+header{background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+.parts{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+.parts button{flex:0 0 auto;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14px;padding:2px 10px;cursor:pointer}
+.parts button[aria-current=true]{border-color:var(--ink);font-weight:700}
+.parts small{display:block;font-size:11px;color:#778}
+.stage{display:grid;grid-template-rows:auto 1fr auto;min-height:0;padding:10px 14px;gap:8px}
+.tell{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 14px}
+.tell .how{font-size:13px;color:#667}
+.tell .say{font-size:24px;font-weight:700}
+.tell .ans{font-size:14px;color:var(--g)}
+.tag{display:inline-block;background:#fff4e5;border-radius:8px;padding:0 8px;font-size:13px;margin-inline-start:6px}
+.cards{display:flex;gap:min(14px,2vw);min-width:0;justify-content:center;align-items:center;min-height:0}
+.card{width:min(30vw,300px,calc((100dvh - 330px)));aspect-ratio:1;flex:0 0 auto;border:2px solid var(--line);border-radius:22px;background:#fff;padding:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.card img{max-width:100%;max-height:100%}
+.card.right{border-color:var(--g);background:var(--soft)}.card.wrong{border-color:#c53030;background:#fdecec}.card.picked{border-color:#3b4a5e;border-width:4px}
+.reveal{min-height:36px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#556;padding:0 10px;cursor:pointer}
+.ans[hidden]{display:none}.names{font-size:14px;color:#445}
+.one{height:100%;max-height:300px;aspect-ratio:1;border:1px solid var(--line);border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;padding:8px}
+.one img{max-width:100%;max-height:100%}
+.score{display:flex;gap:12px;justify-content:center}
+.btn{width:84px;height:64px;border-radius:18px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn svg{width:34px;height:34px}.btn.a{border-color:var(--g);color:var(--g)}.btn.c{border-color:#c53030;color:#c53030}
+.btn[aria-pressed=true].a{background:var(--soft)}.btn[aria-pressed=true].c{background:#fdecec}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.arrow{width:64px;height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.arrow svg{width:26px;height:26px}.arrow:disabled{opacity:.35}
+.dots{display:flex;gap:6px}.dot{width:34px;height:34px;border-radius:999px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#fff}
+.dot.cur{border-color:var(--ink)}.dot.ok{background:var(--soft);border-color:var(--g);color:var(--g)}.dot.no{background:#fdecec;border-color:#c53030;color:#c53030}
+.dot.pr{border-style:dashed;width:auto;padding:0 12px;border-radius:12px}.dot.done{background:#3b4a5e;border-color:#3b4a5e;color:#fff}
+</style></head><body>
+<header><h1>الوعي الصوتي: معاينة (مسودة 1)</h1><span id="tot"></span></header>
+<nav class="parts" id="parts"></nav>
+<section class="stage" id="stage"></section>
+<footer><button class="arrow" id="prev" aria-label="اللي قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots" id="dots"></div><button class="arrow" id="next" aria-label="اللي بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></footer>
+<script src="data.js"></script>
+<script>
+const NAME={zait:'زيت',heart:'قلب',book:'كتاب',umbrella:'شمسية',balloon:'بالون',tooth:'سن',pillow:'مخدة',watch:'ساعة',tree:'شجرة',chair:'كرسي',cow:'بقرة',carrot:'جزرة',mouse:'فارة',duck:'بطة',car:'سيارة',tv:'تلفزيون',butterfly:'فراشة',bear:'دب',sun:'شمس',house:'بيت',banana:'موزة',fish:'سمكة',elephant:'فيل',dog:'كلب',door:'باب',cat:'قطة',apple:'تفاحة',giraffe:'زرافة',tomato:'بندورة',horse:'حصان',rooster:'ديك',eye:'عين',moon:'قمر'};
+const SV={a:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>'};
+let part='A',idx=0,show=false;const R={};const shuf={};
+const items=p=>ITEMS.filter(i=>i[1]===p);
+function order(it){if(!shuf[it[0]]){const c=it[4].slice();const seed=it[0].charCodeAt(0)+ +it[0].slice(1);for(let i=c.length-1;i>0;i--){const j=(seed*7+i*3)%(i+1);[c[i],c[j]]=[c[j],c[i]];}shuf[it[0]]=c;}return shuf[it[0]];}
+function draw(){const pa=PARTS.find(p=>p[0]===part),list=items(part),it=list[idx],practice=it[0].endsWith('0');
+ document.getElementById('parts').innerHTML=PARTS.map(([id,t,age])=>`<button data-part="${id}" aria-current="${id===part}">${id}. ${t}<small>${age}</small></button>`).join('');
+ let h=`<div class="tell"><div class="how">${pa[4]}</div><div class="say">${it[2]}${practice?'<span class="tag">تدريب: صحّحلو إذا غلط، ما بينحسب</span>':''}</div>${pa[3]==='tap'?`<div class="names">الصور من اليمين: ${order(it).map(k=>NAME[k]).join('، ')}</div>`:''}<button class="reveal" data-reveal>الجواب</button> <span class="ans" ${show?'':'hidden'}>${it[3]}</span></div>`;
+ if(pa[3]==='tap'){h+=`<div class="cards">${order(it).map(k=>`<button class="card ${R[it[0]]&&R[it[0]].pick===k?(practice?(k===it[4][0]?'right':'wrong'):'picked'):''}" data-k="${k}" aria-label="صورة"><img src="img/${k}.webp" alt=""></button>`).join('')}</div><div></div>`;}
+ else{h+=`<div class="cards"><div class="one"><img src="img/${it[4][0]}.webp" alt=""></div></div><div class="score"><button class="btn a" data-v="1" aria-label="صح" aria-pressed="${R[it[0]]&&R[it[0]].v===1}">${SV.a}</button><button class="btn c" data-v="0" aria-label="غلط" aria-pressed="${R[it[0]]&&R[it[0]].v===0}">${SV.c}</button></div>`;}
+ document.getElementById('stage').innerHTML=h;
+ document.getElementById('dots').innerHTML=list.map((x,i)=>{const r=R[x[0]];return `<span class="dot ${i===idx?'cur':''} ${x[0].endsWith('0')?'pr':''} ${r?(x[0].endsWith('0')?(r.v?'ok':'no'):'done'):''}">${x[0].endsWith('0')?'تدريب':i}</span>`;}).join('');
+ document.getElementById('prev').disabled=idx===0&&part==='A';
+ const sc=ITEMS.filter(x=>!x[0].endsWith('0')),got=sc.filter(x=>R[x[0]]&&R[x[0]].v===1).length;document.getElementById('tot').textContent=`${got} / ${sc.length}`;}
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const list=items(part),it=list[idx];
+ if('reveal' in b.dataset){show=!show;draw();if(show)setTimeout(()=>{show=false;draw();},3000);return;}
+ show=false;
+ if(b.dataset.part){part=b.dataset.part;idx=0;}
+ else if(b.dataset.k){R[it[0]]={pick:b.dataset.k,v:b.dataset.k===it[4][0]?1:0};}
+ else if(b.dataset.v){R[it[0]]={v:+b.dataset.v};}
+ else if(b.id==='next'){if(idx<list.length-1)idx++;else{const i=PARTS.findIndex(p=>p[0]===part);if(i<PARTS.length-1){part=PARTS[i+1][0];idx=0;}}}
+ else if(b.id==='prev'){if(idx>0)idx--;else{const i=PARTS.findIndex(p=>p[0]===part);if(i>0){part=PARTS[i-1][0];idx=items(part).length-1;}}}
+ draw();});
+draw();
+</script></body></html>

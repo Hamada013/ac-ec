@@ -1,7 +1,7 @@
 'use strict';
 const M=ACEC,C=ACEC_CHARTS,KEY='ac-ec-cases-v1',$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ICONS={home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 13l4 4 10-11"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',question:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',image:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-4 3 2 3-3 3 3"/>',note:'<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 13h4"/>',report:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 17v-3M12 17v-6M15 17v-4"/>',sheet:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>',share:'<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v7h14v-7"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',edit:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'};
+const ICONS={home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 13l4 4 10-11"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',question:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',image:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-4 3 2 3-3 3 3"/>',note:'<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 13h4"/>',report:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 17v-3M12 17v-6M15 17v-4"/>',sheet:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/>',share:'<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v7h14v-7"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',edit:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',research:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'};
 const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const iconBtn=(name,label,attrs='',cls='')=>`<button type="button" class="icon-btn ${cls}" aria-label="${esc(label)}" title="${esc(label)}" ${attrs}>${icon(name)}</button>`;
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -22,9 +22,9 @@ function retestNote(child){if(!child.assessments.length)return '';const today=ch
 function progressCard(child){const visits=startedVisits(child);if(visits.length<2)return '';return `<section class="card rep-block"><h2>تقدم الطفل</h2>${C.progress(visitPoints(child,visits))}</section>`;}
 function renderHome(){
  const child=activeChild();
- $('app').innerHTML=`<main class="home"><header class="brand"><img src="icons/logo.svg" width="92" height="92" alt=""><h1>الفهم السمعي والتعبير التواصلي</h1></header>
+ $('app').innerHTML=`<main class="home"><header class="brand"><img src="icons/logo.webp" width="92" height="92" alt=""><h1>الفهم السمعي والتعبير التواصلي</h1></header>
  <section class="card"><div class="card-head"><h2>الطفل</h2>${iconBtn('plus','إضافة طفل','id="addChild"')}</div>
-  ${store.children.length?`<div class="child-list">${store.children.map(c=>{const age=M.ageMonths(c.dob,todayISO());return `<div class="child-row ${c.id===store.activeChild?'selected':''}"><button type="button" class="child-pick" data-child="${c.id}" aria-pressed="${c.id===store.activeChild}"><b dir="auto">${esc(c.name)}</b><small>${age===null?'':esc(M.arabicAge(age))}</small></button>${iconBtn('edit','تعديل بيانات '+c.name,`data-edit-child="${c.id}"`)}</div>`;}).join('')}</div>`:'<p class="muted">أضف طفلاً للبدء.</p>'}</section>
+  ${store.children.length?`<div class="child-list">${store.children.map(c=>{const age=M.ageMonths(c.dob,todayISO());return `<div class="child-row ${c.id===store.activeChild?'selected':''}"><button type="button" class="child-pick" data-child="${c.id}" aria-pressed="${c.id===store.activeChild}"><b dir="auto">${esc(c.name)}</b><small>${age===null?'':esc(M.arabicAge(age))}${c.cloudId?' · مرتبط بملف الحالة':''}</small></button>${iconBtn('edit','تعديل بيانات '+c.name,`data-edit-child="${c.id}"`)}</div>`;}).join('')}</div>`:'<p class="muted">أضف طفلاً للبدء.</p>'}</section>
  ${child?`<section class="card"><h2>${child.assessments.length?'إعادة الفحص أو المتابعة':'ابدأ الفحص'}</h2>${retestNote(child)}<div class="start-grid">
   <button type="button" class="start-btn ac" data-start="ac"><strong>AC</strong><span>الفهم السمعي</span></button>
   <button type="button" class="start-btn ec" data-start="ec"><strong>EC</strong><span>التعبير التواصلي</span></button>
@@ -56,7 +56,7 @@ function rememberScroll(){view.scroll=view.scroll||{};for(const t of ['ac','ec']
 function setAnswer(test,n,value){
  const child=activeChild(),a=findAssessment(child,view.assessment);if(!a)return;
  if(a.answers[test][n]===value)delete a.answers[test][n];else a.answers[test][n]=value;
- a.updatedAt=new Date().toISOString();save();
+ a.updatedAt=new Date().toISOString();save();window.ACECCloud?.changed(a.id);
  const v=a.answers[test][n],row=$(`item-${test}-${n}`);row.classList.toggle('done',!!v);
  row.querySelectorAll('[data-answer]').forEach(b=>{const on=b.dataset.answer===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
  $('chip-'+test).textContent=resultChip(test,a,M.ageMonths(child.dob,a.date));
@@ -69,13 +69,13 @@ function reportHTML(child,a){
  const bars=C.ageBars([{label:'عمر الطفل',value:age,color:C.COLORS.age,text:M.arabicAge(age)},...['ac','ec'].map(t=>({label:M.TESTS[t].name,value:results[t].started?(results[t].langAge?.mid??0):null,color:C.COLORS[t],text:results[t].langAge?M.arabicAge(results[t].langAge.mid):'لم يُفحص'}))]);
  const visits=visitPoints(child,startedVisits(child).filter(v=>v.date<=a.date));
  const lists=run.map(t=>{const s=M.skillsFor(t,a.answers[t]);return `<section class="rep-block"><h3>${M.TESTS[t].name}</h3><div class="two"><div><h4>ما يستطيع الطفل فعله</h4>${s.can.length?`<ul>${s.can.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">لم تُسجَّل مهارات بعد.</p>'}</div><div><h4>الخطوات التالية</h4>${s.next.length?`<ul>${s.next.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">أتقن جميع المهارات المفحوصة.</p>'}</div></div></section>`;}).join('');
- return `<div class="rep-tools no-print">${iconBtn('close','إغلاق التقرير','id="closeReport"')}<span></span>${iconBtn('sheet','إرسال البيانات إلى ملف البحث','id="sendSheet"')}${iconBtn('share','تنزيل التقرير PDF','id="savePdf"','primary')}</div>
- <article class="rep-page"><header class="rep-head"><img src="icons/logo.svg" width="58" height="58" alt=""><div><h1>تقرير الفهم السمعي والتعبير التواصلي</h1><p><b dir="auto">${esc(child.name)}</b> · ${age===null?'':esc(M.arabicAge(age))} · <span dir="ltr">${esc(a.date)}</span></p></div></header>
+ return `<div class="rep-tools no-print">${iconBtn('close','إغلاق التقرير','id="closeReport"')}<span></span>${iconBtn('sheet','إرسال البيانات إلى ملف البحث','id="sendSheet"')}${iconBtn('share','تنزيل التقرير PDF','id="savePdf"','primary')}</div>${window.ACECCloud?.panel(child)||''}
+ <article class="rep-page"><header class="rep-head"><img src="icons/logo.webp" width="58" height="58" alt=""><div><h1>تقرير الفهم السمعي والتعبير التواصلي</h1><p><b dir="auto">${esc(child.name)}</b> · ${age===null?'':esc(M.arabicAge(age))} · <span dir="ltr">${esc(a.date)}</span></p></div></header>
  ${run.length?`<div class="results">${run.map(summary).join('')}</div><section class="rep-block"><h3>أين الطفل الآن</h3>${bars}</section>${visits.length>1?`<section class="rep-block"><h3>تقدم الطفل</h3>${C.progress(visits)}</section>`:''}${lists}`:'<p class="muted">لم تُسجَّل إجابات في هذه الزيارة.</p>'}
  <section class="rep-block"><h3>ملاحظات الأخصائي</h3><textarea id="clinicianNote" class="no-print" aria-label="ملاحظات الأخصائي" placeholder="اكتب ملاحظاتك وتوصياتك">${esc(a.clinicianNote||'')}</textarea><p class="print-only" dir="auto">${esc(a.clinicianNote||'')}</p></section>
  <footer class="rep-foot"><p>العمر اللغوي تقدير من ترتيب المهارات، وليس درجة معيارية. يفسّره الأخصائي مع بقية التقييم.</p><p>Ahmad Ghanem · Speech and Language Pathology · Latakia - Syria</p></footer></article>`;
 }
-function openReport(id){const child=activeChild(),a=findAssessment(child,id);if(!a)return;view.reportId=id;rememberScroll();$('report').innerHTML=reportHTML(child,a);$('report').hidden=false;$('app').hidden=true;scrollTo(0,0);}
+function openReport(id){const child=activeChild(),a=findAssessment(child,id);if(!a)return;view.reportId=id;rememberScroll();$('report').innerHTML=reportHTML(child,a);$('report').hidden=false;$('app').hidden=true;scrollTo(0,0);window.ACECCloud?.changed(a.id,true);}
 function closeReport(){$('report').hidden=true;$('app').hidden=false;render();}
 
 /* Child details: only the research fields are structured, and they never carry a name. */
@@ -136,9 +136,13 @@ document.addEventListener('click',event=>{
  if(d.band){const [t,i]=d.band.split('-'),body=$('body-'+t),band=$(`band-${t}-${i}`);return body.scrollTo({top:band.offsetTop-body.offsetTop,behavior:'smooth'});}
  if(d.how){const el=$('how-'+d.how);el.hidden=!el.hidden;return b.setAttribute('aria-expanded',String(!el.hidden));}
  if(d.note){const el=$('note-'+d.note);el.hidden=!el.hidden;b.setAttribute('aria-expanded',String(!el.hidden));if(!el.hidden)el.focus();return;}
- if(d.img){const [t,n]=d.img.split('-'),el=$('pic-'+d.img);if(!el.firstChild)el.innerHTML=`<img src="images/${t}/${n}.webp" loading="lazy" alt="صورة المهارة ${n}">`;el.hidden=!el.hidden;return b.setAttribute('aria-expanded',String(!el.hidden));}
+ if(d.img){const [t,n]=d.img.split('-'),el=$('pic-'+d.img),cards=self.ACEC_PICTURES?.[t+n];if(!el.firstChild)el.innerHTML=cards?cards.map((set,k)=>`<div class="cards">${set.map(([f,l])=>`<figure><img src="images/cards/${f}" loading="lazy" alt="${esc(l)}"><figcaption>${esc(l)}</figcaption></figure>`).join('')}</div><button type="button" class="ghost show-child" data-show="${t}-${n}-${k}">${icon('expand')} عرض للطفل${cards.length>1?` (${k+1})`:''}</button>`).join(''):`<img src="images/${t}/${n}.webp" loading="lazy" alt="صورة المهارة ${n}">`;el.hidden=!el.hidden;return b.setAttribute('aria-expanded',String(!el.hidden));}
+ // The child's view: the same cards, big, without words.
+ if(d.show){const [t,n,k]=d.show.split('-'),cards=self.ACEC_PICTURES[t+n][k],dl=$('showDialog');dl.innerHTML=`${iconBtn('close','إغلاق','data-close-dialog="showDialog"','show-close')}<div class="show-cards n${cards.length>12?'many':cards.length}">${cards.map(([f,l])=>`<div class="show-card"><img src="images/cards/${f}" alt="${esc(l)}"></div>`).join('')}</div>`;dl.showModal();return;}
 });
 document.addEventListener('input',event=>{const k=event.target.dataset.noteInput;if(!k)return;const [t,n]=k.split('-'),a=findAssessment(activeChild(),view.assessment);if(!a)return;const v=event.target.value;if(v)a.notes[t][n]=v;else delete a.notes[t][n];save();document.querySelector(`[data-note="${k}"]`)?.classList.toggle('has',!!v);});
 function render(){if(view.screen==='test')renderTest();else renderHome();}
+// For assets/cloud-link.js (the clinic case file on the forms dashboard).
+window.ACECApp={store:()=>store,save,render,activeChild,todayISO,uid,childCode,findAssessment,startedVisits,editChild:id=>openChild(id)};
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

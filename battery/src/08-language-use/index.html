@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>الاستخدام الاجتماعي: معاينة</title>
+<style>
+:root{--g:#2f855a;--line:#e3e7ee;--ink:#1f2933;--soft:#e8f5ee}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:"Cairo","Geeza Pro",system-ui,sans-serif;background:#f6f8fb;color:var(--ink);line-height:1.5;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);height:100dvh}
+.say{overflow-wrap:anywhere}
+header{background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+.parts{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line)}
+.parts button{flex:0 0 auto;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14px;padding:2px 10px;cursor:pointer}
+.parts button[aria-current=true]{border-color:var(--ink);font-weight:700}
+.parts small{display:block;font-size:11px;color:#778}
+.stage{display:grid;grid-template-rows:auto 1fr auto;min-height:0;padding:10px 14px;gap:8px}
+.tell{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 14px}
+.tell .how{font-size:13px;color:#667}
+.tell .say{font-size:24px;font-weight:700}
+.tell .ans{font-size:14px;color:var(--g)}
+.tag{display:inline-block;background:#fff4e5;border-radius:8px;padding:0 8px;font-size:13px;margin-inline-start:6px}
+.cards{display:flex;gap:14px;justify-content:center;align-items:center;min-height:0}
+.card{height:100%;max-height:300px;aspect-ratio:1;border:2px solid var(--line);border-radius:22px;background:#fff;padding:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.card img{max-width:100%;max-height:100%}
+.card.right{border-color:var(--g);background:var(--soft)}.card.wrong{border-color:#c53030;background:#fdecec}.card.picked{border-color:#3b4a5e;border-width:4px}
+.reveal{min-height:36px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#556;padding:0 10px;cursor:pointer}
+.ans[hidden]{display:none}.names{font-size:14px;color:#445}
+.one{height:100%;max-height:300px;aspect-ratio:1;border:1px solid var(--line);border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;padding:8px}
+.one img{max-width:100%;max-height:100%}
+.score{display:flex;gap:12px;justify-content:center}
+.btn{width:84px;height:64px;border-radius:18px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn svg{width:34px;height:34px}.btn.a{border-color:var(--g);color:var(--g)}.btn.c{border-color:#c53030;color:#c53030}
+.btn[aria-pressed=true].a{background:var(--soft)}.btn[aria-pressed=true].c{background:#fdecec}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.arrow{width:64px;height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.arrow svg{width:26px;height:26px}.arrow:disabled{opacity:.35}
+.dots{display:flex;gap:6px}.dot{width:34px;height:34px;border-radius:999px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:#fff}
+.dot.cur{border-color:var(--ink)}.dot.ok{background:var(--soft);border-color:var(--g);color:var(--g)}.dot.no{background:#fdecec;border-color:#c53030;color:#c53030}
+.dot.pr{border-style:dashed;width:auto;padding:0 12px;border-radius:12px}.dot.done{background:#3b4a5e;border-color:#3b4a5e;color:#fff}
+.rate{display:flex;gap:12px;justify-content:center;min-width:0}
+.rate button{flex:1 1 0;min-width:0;max-width:180px;min-height:72px;border-radius:18px;border:2px solid var(--line);background:#fff;font:inherit;font-size:19px;font-weight:700;cursor:pointer}
+.rate button[aria-pressed=true]{background:#3b4a5e;border-color:#3b4a5e;color:#fff}
+.big{font-size:clamp(20px,5vw,28px);overflow-wrap:anywhere;font-weight:700;text-align:center;align-self:center;padding:0 10px}
+.band{font-size:14px;color:#667;text-align:center}
+.q2{font-size:20px;color:#445;margin-top:4px}
+.cards{flex-direction:column}
+</style></head><body>
+<header><h1>الاستخدام الاجتماعي للغة: معاينة (مسودة 1)</h1><span id="tot"></span></header>
+<nav class="parts" id="parts"></nav>
+<section class="stage" id="stage"></section>
+<footer><button class="arrow" id="prev" aria-label="اللي قبل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dots" id="dots"></div><button class="arrow" id="next" aria-label="اللي بعد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></footer>
+<script src="data.js"></script>
+<script>
+const SV={a:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>'};
+const PARTS=[['A','قائمة الملاحظة','1:0','أسأل الأهل أو لاحظ: «هل … ؟»',A],['B','شو بتقول؟','4:0','قول الموقف، والطفل بيجاوب. + أو −',B],['C','التلميح والمزح والتعابير','8:0','اقرا الجملة، بعدين السؤال. + أو −',C]];
+let part='A',idx=0,show=false;const R={};const BN=Object.fromEntries(BANDS);
+function draw(){const pa=PARTS.find(p=>p[0]===part),list=pa[4],it=list[idx];
+ document.getElementById('parts').innerHTML=PARTS.map(([id,t,age])=>`<button data-part="${id}" aria-current="${id===part}">${id}. ${t}<small>من ${age}</small></button>`).join('');
+ let h='';
+ if(part==='A'){h=`<div class="tell"><div class="how">${pa[3]}</div><div class="band">العمر <span dir="ltr">${BN[it[1]]}</span></div></div><div class="cards"><div class="big">${it[2]}</div></div><div class="rate">${[['0','ما بيعمل'],['1','أحياناً'],['2','دايماً']].map(([v,l])=>`<button data-r="${v}" aria-pressed="${R[it[0]]===+v}">${l}</button>`).join('')}</div>`;}
+ else{const say=part==='B'?it[2]:`«${it[2]}» ${it[3]}`,ans=part==='B'?it[3]:it[4],pic=part==='B'?it[4]:'';
+  h=`<div class="tell"><div class="how">${pa[3]} · من ${it[1]}</div><div class="say">${part==='B'?it[2]:it[2]}</div>${part==='C'?`<div class="q2">${it[3]}</div>`:''}<button class="reveal" data-reveal>الجواب</button> <span class="ans" ${show?'':'hidden'}>${ans}</span></div>`;
+  h+=`<div class="cards">${pic?`<div class="one"><img src="img/${pic}.webp" alt=""></div>`:''}</div><div class="score"><button class="btn a" data-v="1" aria-label="صح" aria-pressed="${R[it[0]]===1}">${SV.a}</button><button class="btn c" data-v="0" aria-label="غلط" aria-pressed="${R[it[0]]===0}">${SV.c}</button></div>`;}
+ document.getElementById('stage').innerHTML=h;
+ document.getElementById('dots').innerHTML=list.length>12?`<span class="band">${idx+1} / ${list.length}</span>`:list.map((x,i)=>`<span class="dot ${i===idx?'cur':''} ${R[x[0]]!==undefined?'done':''}">${i+1}</span>`).join('');
+ const sc=Object.values(R);document.getElementById('tot').textContent=`مجاوب ${sc.length}`;}
+function step(d){const list=PARTS.find(p=>p[0]===part)[4];const i=PARTS.findIndex(p=>p[0]===part);if(d>0){if(idx<list.length-1)idx++;else if(i<PARTS.length-1){part=PARTS[i+1][0];idx=0;}}else{if(idx>0)idx--;else if(i>0){part=PARTS[i-1][0];idx=PARTS[i-1][4].length-1;}}}
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=PARTS.find(p=>p[0]===part)[4][idx];
+ if('reveal' in b.dataset){show=!show;draw();if(show)setTimeout(()=>{show=false;draw();},3000);return;}
+ show=false;
+ if(b.dataset.part){part=b.dataset.part;idx=0;}
+ else if(b.dataset.r!==undefined){R[it[0]]=+b.dataset.r;draw();setTimeout(()=>{step(1);draw();},250);return;}
+ else if(b.dataset.v){R[it[0]]=+b.dataset.v;}
+ else if(b.id==='next')step(1);else if(b.id==='prev')step(-1);
+ draw();});
+draw();
+</script></body></html>

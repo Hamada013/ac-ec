@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="AC / EC">
 <title>AC / EC</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/cloud-link.css">
 </head>
 <body>
 <div id="app"></div>
@@ -19,10 +20,14 @@
 <dialog id="childDialog" aria-labelledby="childTitle"></dialog>
 <dialog id="researchDialog" aria-labelledby="researchTitle"></dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle"></dialog>
+<dialog id="showDialog" class="show" aria-label="الصور للطفل"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="assets/data.js"></script>
+<script src="assets/pictures.js"></script>
 <script src="assets/model.js"></script>
 <script src="assets/charts.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/speech-cloud.js"></script>
+<script src="assets/cloud-link.js"></script>
 </body>
 </html>
