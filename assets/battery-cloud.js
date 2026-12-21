@@ -8,9 +8,10 @@
    - Sections (Arabic): «النتائج» holds the ages in months (the dashboard draws one line each), «الاختبارات» each
      subtest's % of the items expected for the age with its raw score, «ملاحظات» the weakest part of each subtest.
    - A save that fails waits on this device under «غير مرتبطة» on the forms dashboard (same site, same storage key).
-   - Research (2026-12-21): a child marked «نمو طبيعي» (one tap on the visit page) is sent, after every visit, to
-     research/battery/visits/<visit id> with no name, birth date or case id: a random child key, sex, ages in months,
-     the answers and the scores. Unmarking deletes them. A send that fails is tried again on the next start.
+   - Research (2026-12-21): a child is in the study when the case history (part «البحث») has the parents' agreement
+     and found no reason against typical development; nothing is tapped here. The visits are sent, after every visit,
+     to research/battery/visits/<visit id> with no name, birth date or case id: a random child key, sex, ages in
+     months, the answers and the scores. A child who leaves the study has them deleted. A send that fails is tried again on the next start.
      The workbook (scripts/battery-workbook.mjs) and the daily norms check (scripts/norms-check.mjs) read them.
    Needs assets/speech-cloud.js (identical copy of the speech website's), BatteryApp and BatteryReport. */
 (() => {
@@ -99,13 +100,10 @@
     for (const c of store.children) { const vs = (c.battery || []).filter(v => left.includes(`${c.id}|${v.id}`)); if (vs.length) await research(c, vs); }
     put(PENDING, get(PENDING, []).filter(k => store.children.some(c => k.startsWith(c.id + '|') && (c.battery || []).some(v => k === `${c.id}|${v.id}`))));
   }
-  const typicalButton = c => DEMO || !c ? '' : `<button type="button" class="pill typ" data-typical aria-pressed="${!!c.typical}" title="طفل بنمو طبيعي: يُرسل للبحث بلا اسم">نمو طبيعي</button>`;
-  function toggleTypical() {
-    const c = A().child(); if (!c) return;
-    c.typical = !c.typical; A().save(); A().render();
-    say(c.typical ? 'سيُرسل هذا الطفل للبحث بعد كل زيارة، بلا اسم ولا تاريخ ميلاد.' : 'أُزيل هذا الطفل من البحث.');
-    research(c, (c.battery || []).filter(v => v.answers && Object.keys(v.answers).length));
-  }
+  // In the study or not is decided by the case history (battery-app.js loadFacts); this pill only shows it.
+  const typicalButton = c => DEMO || !c?.typical ? '' : `<span class="pill typ" title="من تاريخ الحالة: موافقة الأهل ونمو طبيعي. تُرسل الزيارات للبحث بلا اسم.">ضمن البحث</span>`;
+  // Send every visit of the child (or take them all out when the child left the study).
+  const study = c => research(c, (c.battery || []).filter(v => v.answers && Object.keys(v.answers).length));
 
   // ---- The cloud button on the visit page (icon only) ----
   const ICON = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>';
@@ -170,13 +168,12 @@
   }
 
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cloud],[data-cloud-case],[data-cloud-signin],[data-typical]'); if (!b) return;
-    if ('typical' in b.dataset) toggleTypical();
-    else if ('cloud' in b.dataset) { const c = A().child(); if (c?.cloudId) send(); else pick(); }
+    const b = e.target.closest('[data-cloud],[data-cloud-case],[data-cloud-signin]'); if (!b) return;
+    if ('cloud' in b.dataset) { const c = A().child(); if (c?.cloudId) send(); else pick(); }
     else if (b.dataset.cloudCase) choose(b.dataset.cloudCase);
     else if ('cloudSignin' in b.dataset) cloud().signIn().then(() => { const id = new URLSearchParams(location.search).get('case'); if (id) fromDashboard(); else pick(); }).catch(() => {});
   });
-  window.ACECCloud = { button, typicalButton, send, sections, changed, record };
+  window.ACECCloud = { button, typicalButton, send, sections, changed, record, study };
   fromDashboard();
   cloud()?.onUser?.(user => { if (user) flush(); });
 })();

@@ -55,7 +55,12 @@
       const item = (a, title, label) => a?.sections?.find(x => x.title === title)?.items?.find(i => i.label === label)?.value;
       const w = parseInt(String(item(last('case-history'), 'الحمل والولادة', 'أسابيع الحمل') || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10);
       const on = item(last('auditory-checklist'), 'معلومات الجلسة', 'تاريخ تشغيل الجهاز');
+      // Research (2026-12-21): the case history decides by itself. The child is in the norms study only when the parents
+      // agreed and the case history found no reason against typical development («نمو طبيعي للبحث»: «نعم»).
+      const ch = last('case-history'), consent = item(ch, 'البحث', 'يوافق الأهل على استخدام نتائج الطفل في البحث بلا اسم'), typ = item(ch, 'البحث', 'نمو طبيعي للبحث');
+      const inStudy = consent === 'نعم' && typ === 'نعم';
       let changed = false;
+      if (!!c.typical !== inStudy) { c.typical = inStudy; changed = true; window.ACECCloud?.study?.(c); }
       if (w >= 22 && w <= 42 && c.weeks !== w) { c.weeks = w; changed = true; }
       if (/^\d{4}-\d{2}-\d{2}$/.test(on || '') && c.switchOn !== on) { c.switchOn = on; changed = true; }
       if (changed) { save(); if (view.screen === 'visit') render(); }

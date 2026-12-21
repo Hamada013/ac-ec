@@ -248,5 +248,4 @@ html.printing .rp{overflow:visible}
 .ccase[aria-pressed=true]{background:var(--soft);border-color:#cfe8da}
 /* «نمو طبيعي»: one tap marks a typically developing child for the research (text only, green when on) */
 .foot .grow2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pill.typ{cursor:pointer;min-height:44px;font-weight:600;color:var(--mute)}
-.pill.typ[aria-pressed=true]{background:var(--soft);border-color:#cfe8da;color:var(--g)}
+.pill.typ{font-weight:600;background:var(--soft);border-color:#cfe8da;color:var(--g)}

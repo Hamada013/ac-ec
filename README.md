@@ -6,7 +6,7 @@ The old AC/EC screens (below) stay at `classic.html` so old visits can still be 
 
 ## Research and norms
 
-Tap «نمو طبيعي» on the visit page for a typically developing child. Every saved visit of that child then goes by itself, without name or birth date, to the clinic cloud for our norms. A daily GitHub job counts children per age group and emails once at 30 per group and once at 100. To build the workbook on the Mac:
+Fill in the case history first (speech website forms). In its part «البحث» the parents agree, and the form decides by itself whether the child is typically developing. The visit page then shows «ضمن البحث», and every saved visit of that child goes by itself, without name or birth date, to the clinic cloud for our norms. A daily GitHub job counts children per age group and emails once at 30 per group and once at 100. To build the workbook on the Mac:
 
 ```
 node scripts/battery-workbook.mjs
