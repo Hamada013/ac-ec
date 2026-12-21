@@ -3,31 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="اختبار الفهم السمعي والتعبير التواصلي للأطفال، مع العمر اللغوي والتقارير والعمل دون إنترنت.">
+<meta name="description" content="بطارية اللغة العربية للأطفال من الولادة حتى 12:11: الفهم والتعبير في 8 اختبارات، مع العمر اللغوي وتقرير مصوّر ويعمل دون إنترنت.">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AC / EC">
-<title>AC / EC</title>
+<meta name="apple-mobile-web-app-title" content="بطارية اللغة">
+<title>بطارية اللغة العربية</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<link rel="stylesheet" href="assets/styles.css">
-<link rel="stylesheet" href="assets/cloud-link.css">
+<link rel="stylesheet" href="assets/fun.css">
+<link rel="stylesheet" href="assets/fun-transitions.css">
+<link rel="stylesheet" href="assets/battery.css">
 </head>
 <body>
 <div id="app"></div>
-<section id="report" hidden></section>
-<dialog id="childDialog" aria-labelledby="childTitle"></dialog>
-<dialog id="researchDialog" aria-labelledby="researchTitle"></dialog>
-<dialog id="confirmDialog" aria-labelledby="confirmTitle"></dialog>
-<dialog id="showDialog" class="show" aria-label="الصور للطفل"></dialog>
-<div id="toast" role="status" aria-live="polite" hidden></div>
-<script src="assets/data.js"></script>
-<script src="assets/pictures.js"></script>
-<script src="assets/model.js"></script>
-<script src="assets/charts.js"></script>
-<script src="assets/app.js"></script>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="assets/battery-data.js"></script>
+<script src="assets/battery-model.js"></script>
 <script src="assets/speech-cloud.js"></script>
-<script src="assets/cloud-link.js"></script>
+<script src="assets/fun.js"></script>
+<script src="assets/fun-transitions.js"></script>
+<script src="assets/battery-report.js"></script>
+<script src="assets/battery-app.js"></script>
+<script src="assets/battery-cloud.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

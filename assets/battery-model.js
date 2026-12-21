@@ -109,5 +109,49 @@ function subtest(id,answers={},age=null){
 const forAge=age=>BATTERY.subtests.filter(s=>age===null||age===undefined||(age>=s.ages.lo&&age<=s.ages.hi)).map(s=>s.id);
 const item=(id,n)=>{const s=SUB[id];if(s.items)return s.items.find(i=>i.n===n)||null;return null;};
 
-return {BATTERY,SUB,correctedAge,partItems,startIndex,runPart,subtest,storyScore,forAge,item};
+// ---- Scores for the report (2026-12-21) ----
+// Every item's score: answered items as answered, items credited below the base as full, the rest 0.
+// side: 'f' understanding (tap, early U), 't' expression (say, repeat, early E), '' other (sound, language use).
+function itemScores(id,answers={},age=null){
+ const sub=SUB[id],out=[];if(sub.rule==='all')return out;
+ const val=it=>!has(answers,it.n)?0:it.mode==='repeat'||it.mode==='rate'?answers[it.n]:(answers[it.n]===1?1:0);
+ const side=it=>id==='early'?(it.part==='U'?'f':'t'):id==='sound'||id==='use'?'':it.mode==='tap'?'f':'t';
+ const push=(it,v,ageOf)=>out.push({n:it.n,part:it.part,v,best:it.mode==='rate'?2:best(it),age:ageOf,side:side(it),answered:has(answers,it.n)});
+ const bandLo=it=>(sub.bands.find(b=>b.id===it.band)||{}).lo??0;
+ if(sub.rule==='bands'){const r=bandsRule(sub,sub.items,answers,age);for(const it of sub.items)push(it,r.credited.has(it.n)?2:val(it),bandLo(it));return out;}
+ if(sub.rule==='sound'){const r=soundRule(sub,answers,age);for(const it of sub.items.filter(i=>!i.practice))push(it,r.credited.has(it.n)?1:val(it),(sub.parts.find(p=>p.id===it.part)||{}).age??0);return out;}
+ for(const p of sub.parts){const its=partItems(sub,p.id);
+  if(p.rule==='bands'){const r=bandsRule(sub,its,answers,age);for(const it of its)push(it,r.credited.has(it.n)?2:val(it),bandLo(it));continue;}
+  const r=runPart(its,answers,age,sub.stop,sub.base);its.forEach((it,i)=>push(it,i<r.base?best(it):i<r.end?val(it):0,it.age));}
+ return out;
+}
+// Language age before norms: the age at which the child's raw score is expected from the item ages
+// (every item counts as passed from its age on). After norms this comes from the norm tables.
+function ageEquiv(list){
+ if(!list.length)return null;const raw=list.reduce((a,x)=>a+x.v,0),ages=[...new Set(list.map(x=>x.age))].sort((a,b)=>a-b);
+ const cum=a=>list.filter(x=>x.age<=a).reduce((s,x)=>s+x.best,0);
+ if(raw<cum(ages[0]))return {m:ages[0],below:true};
+ for(let k=0;k<ages.length;k++){const c=cum(ages[k]);if(k===ages.length-1)return {m:ages[k],above:raw>c};const c2=cum(ages[k+1]);
+  if(raw<c2)return {m:Math.round(ages[k]+(raw-c)/(c2-c)*(ages[k+1]-ages[k]))};}
+}
+const pctOf=list=>{const b=list.reduce((a,x)=>a+x.best,0);return b?Math.round(100*list.reduce((a,x)=>a+x.v,0)/b):null;};
+// One visit: per subtest, % of the items expected for the age (item age at or below the child's), language age,
+// and the same for understanding (فهم) and expression (تعبير). ageFor(id) gives the age used for a subtest
+// (the corrected age for early communication).
+function summary(all={},ageFor){
+ const started=id=>{const a=all[id];if(!a)return false;if(id==='story')return Object.keys(a.parts||{}).length+Object.keys(a.q||{}).length>0;return Object.keys(a).length>0;};
+ const subs=[],pool=[];
+ for(const s of BATTERY.subtests){if(!started(s.id))continue;const age=ageFor(s.id);
+  if(s.rule==='all'){const st=s.stories.map(x=>storyScore(s,x,all.story));const got=st.reduce((a,x)=>a+x.parts,0),max=st.reduce((a,x)=>a+x.partsMax,0);
+   subs.push({id:s.id,pct:max?Math.round(100*got/max):null,raw:got,max,stories:st,parts:[]});continue;}
+  const list=itemScores(s.id,all[s.id],age),exp=list.filter(x=>x.age<=age);
+  const parts=s.parts.map(p=>{const e=exp.filter(x=>x.part===p.id);return {id:p.id,pct:e.length?pctOf(e):null};}).filter(p=>p.pct!==null);
+  subs.push({id:s.id,pct:exp.length?pctOf(exp):pctOf(list),raw:list.reduce((a,x)=>a+x.v,0),max:list.reduce((a,x)=>a+x.best,0),ae:ageEquiv(list),parts});
+  pool.push(...list.map(x=>({...x,age:x.age,childAge:age})));}
+ const side=k=>{const l=pool.filter(x=>x.side===k),e=l.filter(x=>x.age<=x.childAge);return l.length?{pct:e.length?pctOf(e):pctOf(l),ae:ageEquiv(l)}:null;};
+ const lang=pool.filter(x=>x.side); // language age: understanding + expression (sound awareness and language use are reported on their own)
+ return {subs,f:side('f'),t:side('t'),all:lang.length?{ae:ageEquiv(lang)}:null};
+}
+
+return {BATTERY,SUB,correctedAge,partItems,startIndex,runPart,subtest,storyScore,forAge,item,itemScores,ageEquiv,summary};
 });

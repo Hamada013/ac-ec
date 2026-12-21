@@ -7,7 +7,7 @@ const port=8990,dir=fs.mkdtempSync(path.join(os.tmpdir(),'acec-')),base=`http://
 async function journey(engine){
  const browser=await pw[engine].launch(),ctx=await browser.newContext({viewport:{width:1280,height:800},acceptDownloads:true}),page=await ctx.newPage(),errors=[];openBrowsers.push(browser);page.setDefaultTimeout(12000);
  page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&!r.url().includes('/api/'))errors.push(r.status()+' '+r.url());});
- await page.goto(base);
+ await page.goto(base+'classic.html');
  // Local server for this run listens on a test port, so point the sheet icon at it.
  await page.locator('#addChild').click();await page.fill('#childForm [name=name]','ليان');await page.fill('[name=day]','32');await page.fill('[name=month]','3');await page.fill('[name=year]','2022');await page.locator('#childForm [type=submit]').click();
  assert.match(await page.locator('#childError').textContent(),/تاريخ ميلاد/,'bad birth date is refused');

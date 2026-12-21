@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مكتبة الحركات المشتركة</title>
+<!-- Catalogue of the shared fun files (2026-12-21): assets/fun.js (جملة friends), assets/fun-transitions.js
+     (party transitions), assets/fun-things.js + images/fun/ (things that make sounds). Copy them unchanged into any app. -->
+<link rel="stylesheet" href="assets/fun.css">
+<link rel="stylesheet" href="assets/fun-transitions.css">
+<link rel="stylesheet" href="assets/fun-things.css">
+<style>
+body{margin:0;font-family:"Cairo","Geeza Pro",system-ui,sans-serif;background:#f6f8fb;color:#1f2933;line-height:1.5}
+header{background:#fff;border-bottom:1px solid #e3e7ee;padding:12px 20px}h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:#5b6675;font-size:14px}
+main{padding:14px 20px 60px;display:grid;gap:16px;max-width:1200px;margin:0 auto}
+section{background:#fff;border:1px solid #e3e7ee;border-radius:18px;padding:12px 16px}
+h2{font-size:16px;margin:0 0 2px}section>p{margin:0 0 10px;color:#5b6675;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+figure button{width:110px;height:110px;border:1px solid #e3e7ee;border-radius:18px;background:#fff;padding:8px;cursor:pointer}
+button:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+figure img,figure .fun-svg{width:100%;height:100%;object-fit:contain;display:block}
+figure button>*{animation:gal-idle 1.2s ease-in-out infinite alternate;transform-origin:50% 100%}
+figcaption{font-size:14px;text-align:center}figcaption small{display:block;color:#5b6675;font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid #e3e7ee;background:#fff;font:inherit;font-weight:700;cursor:pointer}.btn.main{background:#2f855a;color:#fff;border-color:#2f855a}
+.demo{min-width:200px;height:110px;border:1px solid #e3e7ee;border-radius:14px;display:grid;place-items:center;background:#f6f8fb;font-weight:700;font-size:18px}
+.finishdemo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 30px;border:1px solid #e3e7ee;border-radius:14px}
+.finishdemo .f{width:110px;height:110px}.finishdemo .f .fun-svg{animation:fun-dance .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes gal-idle{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-3%)}}
+@media (prefers-reduced-motion:reduce){figure button>*{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>مكتبة الحركات المشتركة</h1><p>اضغط أي صورة أو زر لترى الحركة وتسمع صوتها. في الاختبار لا يظهر شيء أثناء البند نفسه: بين البنود وعند نهاية الاختبار فقط.</p></header>
+<main>
+<section><h2>1. أصدقاء جملة</h2><p>تزور الشاشة بين البنود كل 7 إجابات تقريباً، وتغادر إذا ضغطها الطفل. الزيارة نفسها بعد الصح والخطأ.</p><div class="grid" id="friends"></div></section>
+<section><h2>2. نهاية الاختبار</h2><p>حفلة قصيرة، ثم بطاقة النهاية مع صديق يرقص وزر الاختبار التالي مباشرة.</p>
+<div class="row"><button type="button" class="btn main" id="party">شغّل الحفلة</button>
+<div class="finishdemo"><div class="f" id="dancer"></div><b>أحسنت! انتهى اختبار المفردات</b><small>الدرجة الخام 41 / 60</small></div></div></section>
+<section><h2>3. الانتقال إلى الاختبار التالي: 12 حفلة عشوائية</h2><p>عند «الاختبار التالي» تظهر واحدة عشوائياً (لا تتكرر مرتين متتاليتين) والاختبار التالي يدخل تحتها.</p>
+<div class="row" id="trans"></div><div class="row" style="margin-top:10px"><button type="button" class="btn main" id="randomT">واحدة عشوائية</button><div class="demo" id="slideBox">المفردات</div></div></section>
+<section><h2>4. أشياء مألوفة تصدر أصواتاً</h2><p>صور كلمة بلا خلفية بيضاء. كل واحد يعبر الشاشة بحركته وصوته (الأصوات مولّدة في المتصفح).</p><div class="grid" id="things"></div></section>
+</main>
+<script src="assets/fun.js"></script>
+<script src="assets/fun-transitions.js"></script>
+<script src="assets/fun-things.js"></script>
+<script>
+const F = window.SenbFun;
+const FN = { cat: 'قطة', dog: 'كلب', frog: 'ضفدع', bird: 'عصفور', flower: 'وردة', sun: 'شمس', cloud: 'غيمة', bubble: 'فقاعة', balloon: 'بالون', butterfly: 'فراشة', star: 'نجمة', light: 'إشارة المرور' };
+document.getElementById('friends').innerHTML = Object.keys(F.ART).map(k => `<figure><button type="button" data-f="${k}" aria-label="${FN[k] || k}">${F.ART[k]}</button><figcaption>${FN[k] || k}<small>${F.GUESTS[k] ? 'زائر' : 'في العدّ 1-2-3 فقط'}</small></figcaption></figure>`).join('');
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { if (F.GUESTS[b.dataset.f]) { F.dismiss(); F.surprise(b.dataset.f); } });
+document.getElementById('dancer').innerHTML = F.ART.cat;
+document.getElementById('party').onclick = () => F.celebrate('none', true);
+const TN = { balloons: 'بالونات', parade: 'موكب الأصدقاء', bubbles: 'فقاعات', confetti: 'قصاصات ملوّنة', curtain: 'ستارة المسرح', butterflies: 'فراشات', rain: 'غيوم ومطر', flowers: 'ورود', flock: 'سرب عصافير', circle: 'دائرة', stars: 'نجوم', waves: 'أمواج' };
+const subs = ['المفردات', 'الصرف', 'التراكيب', 'إعادة الجمل', 'السرد']; let k = 0; const box = document.getElementById('slideBox');
+const run = n => { FunTransitions.play(() => { box.textContent = subs[++k % subs.length]; }, n); };
+document.getElementById('trans').innerHTML = FunTransitions.names.map(n => `<button type="button" class="btn" data-n="${n}">${TN[n] || n}</button>`).join('');
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => run(b.dataset.n));
+document.getElementById('randomT').onclick = () => run();
+const MOVE = { walk: 'يمشي', hop: 'يقفز', buzz: 'يطير متعرّجاً', fly: 'يطير', drive: 'يعبر الشاشة', swing: 'يتأرجح', bounce: 'يقفز في مكانه', shake: 'يهتز', float: 'يصعد' };
+document.getElementById('things').innerHTML = FunThings.list.map(t => `<figure><button type="button" data-t="${t.key}" aria-label="${t.name}"><img src="images/fun/${t.key}.webp" alt=""></button><figcaption>${t.name}<small>${MOVE[t.move]}</small></figcaption></figure>`).join('');
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => FunThings.visit(b.dataset.t));
+</script>
+</body>
+</html>

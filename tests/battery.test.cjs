@@ -79,3 +79,21 @@ test('story: parts, episode levels and questions',()=>{
 test('forAge: which subtests a child of each age takes',()=>{
  assert.deepEqual(M.forAge(10),['early']);assert.ok(M.forAge(30).includes('vocab'));assert.ok(!M.forAge(30).includes('sound'));assert.equal(M.forAge(100).length,7);
 });
+
+// ---- Report scores ----
+test('report: a child right on everything up to their age scores 100% and a language age at or above their age',()=>{
+ const id='vocab',sub=M.SUB.vocab,age=64,ans={};
+ // answer by the rules: right when the item age is at or below the child's age, wrong above it
+ for(let k=0;k<400;k++){const r=M.subtest(id,ans,age);if(!r.next)break;const it=M.item(id,r.next);ans[it.n]=it.age<=age?1:0;}
+ const s=M.summary({vocab:ans},()=>age),v=s.subs.find(x=>x.id==='vocab');
+ assert.equal(v.pct,100);assert.ok(v.ae.m>=age-6,`language age ${v.ae.m}`);assert.ok(s.f&&s.t);
+});
+test('report: a child wrong on everything has a language age below the first item',()=>{
+ const id='vocab',age=64,ans={};
+ for(let k=0;k<400;k++){const r=M.subtest(id,ans,age);if(!r.next)break;ans[r.next]=0;}
+ const v=M.summary({vocab:ans},()=>age).subs[0];assert.equal(v.pct,0);assert.ok(v.ae.below);
+});
+test('report: ageEquiv interpolates between item ages',()=>{
+ const l=[{v:1,best:1,age:24},{v:1,best:1,age:24},{v:1,best:1,age:36},{v:0,best:1,age:36}];
+ assert.equal(M.ageEquiv(l).m,30);
+});

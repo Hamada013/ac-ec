@@ -1,4 +1,10 @@
-# AC / EC
+# بطارية اللغة العربية (Arabic language battery)
+
+Our own test of spoken Levantine Arabic for children from birth to 12:11: 8 subtests of understanding and expression, one item per screen on iPad, a visual report in Arabic or English with a PDF, and automatic saving to the clinic's case files. Plan and decisions: [docs/BATTERY-PLAN.md](docs/BATTERY-PLAN.md). The page is `index.html`.
+
+The old AC/EC screens (below) stay at `classic.html` so old visits can still be opened.
+
+## Old AC/EC
 
 Auditory Comprehension and Expressive Communication skills for children up to 7:11, tested one at a time or side by side. Child accounts, dated visits, retesting, a language age estimate, a plain-language report, and a research workbook. Works offline once opened.
 
