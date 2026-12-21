@@ -1,0 +1,27 @@
+# Daily check of the language battery's research data (scripts/norms-check.mjs): emails once when every age group
+# has 30 typically developing children, and once at 100. Needs the repository secrets FIREBASE_SA, MAIL_USER,
+# MAIL_PASS and MAIL_TO; without FIREBASE_SA it does nothing.
+name: Norms check
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Count children and email when a target is reached
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then echo "FIREBASE_SA is not set yet: nothing to check."; exit 0; fi
+          node scripts/norms-check.mjs

@@ -4,6 +4,16 @@ Our own test of spoken Levantine Arabic for children from birth to 12:11: 8 subt
 
 The old AC/EC screens (below) stay at `classic.html` so old visits can still be opened.
 
+## Research and norms
+
+Tap «نمو طبيعي» on the visit page for a typically developing child. Every saved visit of that child then goes by itself, without name or birth date, to the clinic cloud for our norms. A daily GitHub job counts children per age group and emails once at 30 per group and once at 100. To build the workbook on the Mac:
+
+```
+node scripts/battery-workbook.mjs
+```
+
+It needs the service account key at `../.firebase/service-account.json` (never in this repository) and writes `research/battery-research.xlsx`. The job needs the GitHub secrets `FIREBASE_SA`, `MAIL_USER`, `MAIL_PASS` and `MAIL_TO`; without `FIREBASE_SA` it does nothing.
+
 ## Old AC/EC
 
 Auditory Comprehension and Expressive Communication skills for children up to 7:11, tested one at a time or side by side. Child accounts, dated visits, retesting, a language age estimate, a plain-language report, and a research workbook. Works offline once opened.

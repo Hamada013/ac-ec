@@ -132,7 +132,7 @@
           return `<div class="row${st.done ? ' d' : ''}"><span class="ic">${icon(st.done ? 'check' : id)}</span><span class="nm"><b id="t-${id}">${sb.no}. ${esc(sb.title)}</b><small>${esc(ABOUT[id] || '')}</small></span>
             <span class="pr"><span class="st${st.done ? ' ok' : st.go === 'تابع' ? ' on' : ''}">${esc(st.text)}</span><span class="track" aria-hidden="true"><i style="width:${st.pct}%"></i></span></span>
             <button type="button" class="go ${kind}" data-sub="${id}" aria-label="${esc(label)}" title="${esc(label)}">${icon(st.done ? 'eye' : 'play', 2)}</button></div>`; }).join('')}</div></main>
-      <footer class="foot"><span class="pill">${ids.length} اختبارات لهذا العمر</span><button type="button" class="btn main" id="report">التقرير</button></footer>`;
+      <footer class="foot"><span class="grow2"><span class="pill">${ids.length} اختبارات لهذا العمر</span>${window.ACECCloud?.typicalButton?.(c) || ''}</span><button type="button" class="btn main" id="report">التقرير</button></footer>`;
     $('home').onclick = () => { view = { screen: 'home' }; render(); };
     loadFacts(c);
     document.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => open(b.dataset.sub));

@@ -8,6 +8,10 @@
    - Sections (Arabic): «النتائج» holds the ages in months (the dashboard draws one line each), «الاختبارات» each
      subtest's % of the items expected for the age with its raw score, «ملاحظات» the weakest part of each subtest.
    - A save that fails waits on this device under «غير مرتبطة» on the forms dashboard (same site, same storage key).
+   - Research (2026-12-21): a child marked «نمو طبيعي» (one tap on the visit page) is sent, after every visit, to
+     research/battery/visits/<visit id> with no name, birth date or case id: a random child key, sex, ages in months,
+     the answers and the scores. Unmarking deletes them. A send that fails is tried again on the next start.
+     The workbook (scripts/battery-workbook.mjs) and the daily norms check (scripts/norms-check.mjs) read them.
    Needs assets/speech-cloud.js (identical copy of the speech website's), BatteryApp and BatteryReport. */
 (() => {
   'use strict';
@@ -57,8 +61,50 @@
   let timer = 0;
   function changed(id, now) {
     const c = A()?.child(), v = c?.battery?.find(x => x.id === id);
-    if (!v || !c.cloudId) return;
-    clearTimeout(timer); timer = setTimeout(() => send([v], true), now ? 0 : 4000);
+    if (!v) return;
+    clearTimeout(timer); timer = setTimeout(() => { if (c.cloudId) send([v], true); if (c.typical) research(c, [v]); }, now ? 0 : 4000);
+  }
+
+  // ---- Research: typically developing children only, nothing that names the child ----
+  const PENDING = 'battery-research-pending';
+  const rid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+  function record(c, v) {
+    const app = A(), BM = window.BatteryModel, age = app.months(c.dob, v.date); if (age == null) return null;
+    const S = BM.summary(v.answers || {}, id => app.ageAt(c, v, id)); if (!S.subs.length) return null;
+    const normAge = BM.correctedAge(age, c.weeks), hear = c.switchOn && c.switchOn <= v.date ? app.months(c.switchOn, v.date) : null;
+    const ae = x => x?.ae ? { m: x.ae.m, below: !!x.ae.below, above: !!x.ae.above } : null;
+    return { study: 'battery', version: 1, typical: true, child: (c.researchKey ||= rid()), sex: c.gender || '', age, normAge, weeks: c.weeks || null, hearing: hear,
+      month: v.date.slice(0, 7), answers: JSON.parse(JSON.stringify(v.answers || {})),
+      scores: S.subs.map(x => ({ id: x.id, pct: x.pct, raw: x.raw, max: x.max, ae: ae(x) })), f: S.f ? { pct: S.f.pct, ae: ae(S.f) } : null, t: S.t ? { pct: S.t.pct, ae: ae(S.t) } : null, all: ae(S.all), sent: new Date().toISOString() };
+  }
+  async function research(c, list) {
+    if (DEMO || !cloud() || !c) return;
+    const key = v => `${c.id}|${v.id}`, pending = new Set(get(PENDING, []));
+    list.forEach(v => pending.add(key(v))); put(PENDING, [...pending]);
+    try {
+      if (!(await cloud().user())) return; // signed out: kept, sent on a later start
+      const { store, db } = await cloud().load();
+      for (const v of list) {
+        const ref = store.doc(db, 'research', 'battery', 'visits', v.id), r = c.typical ? record(c, v) : null;
+        if (r) await store.setDoc(ref, r); else await store.deleteDoc(ref);
+        pending.delete(key(v));
+      }
+      A().save();
+    } catch { /* offline: tried again on the next start */ }
+    put(PENDING, [...pending]);
+  }
+  async function flush() {
+    const left = get(PENDING, []); if (!left.length || DEMO || !cloud()) return;
+    const store = A().store();
+    for (const c of store.children) { const vs = (c.battery || []).filter(v => left.includes(`${c.id}|${v.id}`)); if (vs.length) await research(c, vs); }
+    put(PENDING, get(PENDING, []).filter(k => store.children.some(c => k.startsWith(c.id + '|') && (c.battery || []).some(v => k === `${c.id}|${v.id}`))));
+  }
+  const typicalButton = c => DEMO || !c ? '' : `<button type="button" class="pill typ" data-typical aria-pressed="${!!c.typical}" title="طفل بنمو طبيعي: يُرسل للبحث بلا اسم">نمو طبيعي</button>`;
+  function toggleTypical() {
+    const c = A().child(); if (!c) return;
+    c.typical = !c.typical; A().save(); A().render();
+    say(c.typical ? 'سيُرسل هذا الطفل للبحث بعد كل زيارة، بلا اسم ولا تاريخ ميلاد.' : 'أُزيل هذا الطفل من البحث.');
+    research(c, (c.battery || []).filter(v => v.answers && Object.keys(v.answers).length));
   }
 
   // ---- The cloud button on the visit page (icon only) ----
@@ -94,7 +140,7 @@
   async function choose(id) {
     const app = A(), store = app.store(), c = app.child(); if (!c) return;
     for (const other of store.children) if (other.cloudId === id && other.id !== c.id) delete other.cloudId;
-    const k = cases.find(x => x.id === id); if (k?.birth && !c.dob) c.dob = k.birth;
+    const k = cases.find(x => x.id === id); if (k?.birth && !c.dob) c.dob = k.birth; if (k?.gender) c.gender = k.gender;
     c.cloudId = id; app.save(); close(); app.render(); await send();
   }
 
@@ -116,6 +162,7 @@
         let c = store.children.find(x => !x.cloudId && norm(x.name) === norm(k.name));
         if (!c) { c = { id: app.uid(), name: k.name, dob: k.birth || '', assessments: [] }; store.children.push(c); }
         if (!c.dob && k.birth) c.dob = k.birth;
+        if (k.gender) c.gender = k.gender;
         c.cloudId = id; done(); app.open(c.id);
         if (!c.dob) say('لا يوجد تاريخ ميلاد في ملف الحالة: أضفه في لوحة النماذج ليُحسب العمر.');
       } catch (error) { say(cloud().explain?.(error) || String(error.message || error)); }
@@ -123,11 +170,13 @@
   }
 
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-cloud],[data-cloud-case],[data-cloud-signin]'); if (!b) return;
-    if ('cloud' in b.dataset) { const c = A().child(); if (c?.cloudId) send(); else pick(); }
+    const b = e.target.closest('[data-cloud],[data-cloud-case],[data-cloud-signin],[data-typical]'); if (!b) return;
+    if ('typical' in b.dataset) toggleTypical();
+    else if ('cloud' in b.dataset) { const c = A().child(); if (c?.cloudId) send(); else pick(); }
     else if (b.dataset.cloudCase) choose(b.dataset.cloudCase);
     else if ('cloudSignin' in b.dataset) cloud().signIn().then(() => { const id = new URLSearchParams(location.search).get('case'); if (id) fromDashboard(); else pick(); }).catch(() => {});
   });
-  window.ACECCloud = { button, send, sections, changed };
+  window.ACECCloud = { button, typicalButton, send, sections, changed, record };
   fromDashboard();
+  cloud()?.onUser?.(user => { if (user) flush(); });
 })();
