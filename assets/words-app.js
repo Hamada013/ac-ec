@@ -5,7 +5,8 @@
      says, a third time clears it. Level II (16–30 months): one tap = says; then «does the child combine two words?».
    - «اختبار الطفل»: blocks of 10 words until the level's list ends (decided 2026-12-22, the user's design):
      1. naming first: one big picture, «شو هاد؟», the therapist taps + or − (the child's own forms count);
-     2. showing: the 10 pictures one by one with the word and its sound, twice;
+     2. showing: the 10 pictures one by one with the word, twice; the therapist says each word (no recordings,
+        decided 2026-12-22);
      3. understanding: 4 pictures of the block, «وين …؟», the child taps; each word comes twice with the pictures moved
         and counts only when both are right (a guess passes 1 time in 16). Understanding here is «after showing»
         (dynamic assessment), which is why naming comes first.
@@ -22,7 +23,6 @@
   const P = {
     home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>', back: '<path d="M9 6l6 6-6 6"/>', fwd: '<path d="M15 6l-6 6 6 6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 13l4 4 10-11"/>',
-    speaker: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
     list: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
     child: '<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/>',
     undo: '<path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/>'
@@ -65,15 +65,6 @@
   const testOf = v => ((v.tests ||= {})[v.level] ||= { block: 0, phase: 'name', i: 0, name: {}, comp: {}, done: false });
   const touched = v => { v.updatedAt = new Date().toISOString(); save(); window.WordsCloud?.changed?.(v.id); };
 
-  // ---- Sound: the كلمة recording, English from the device voice; otherwise the therapist says the word ----
-  let player = null;
-  function sound(x, v) {
-    try { player?.pause(); speechSynthesis?.cancel(); } catch { /* none */ }
-    if (v.lang === 'en') { if (!('speechSynthesis' in window)) return false; const u = new SpeechSynthesisUtterance(x.en); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.speak(u); return true; }
-    if (!x.audio) return false;
-    player = new Audio(`sounds/words/${x.id}.m4a`); player.play().catch(() => {}); return true;
-  }
-  const hasSound = (x, v) => v.lang === 'en' ? 'speechSynthesis' in window : !!x.audio;
   const pic = x => `images/words/${x.id}.webp`;
 
   // ---- Seeded shuffle, so a trial keeps its pictures when the page is opened again ----
@@ -198,15 +189,15 @@
         foot('التسمية', t.i, n, t.i > 0 || t.block > 0);
     } else if (t.phase === 'show') {
       const x = block[t.i % n];
-      html = head('العرض', `الصورة والكلمة وصوتها · المرة ${t.i < n ? 'الأولى' : 'الثانية'}`) +
+      html = head('العرض', `الصورة والكلمة · المرة ${t.i < n ? 'الأولى' : 'الثانية'}`) +
         `<main class="stage"><div class="one show"><img src="${pic(x)}" alt="" draggable="false"><b dir="auto">${esc(wordOf(x, v))}</b></div>
-        <div class="score">${hasSound(x, v) ? `<button type="button" class="sbtn" id="again" aria-label="الصوت مرة أخرى">${icon('speaker', 2)}</button>` : '<span class="hint">قل الكلمة للطفل</span>'}<button type="button" class="btn main" id="next">التالي</button></div></main>` +
+        <div class="score"><span class="hint">قل الكلمة للطفل</span><button type="button" class="btn main" id="next">التالي</button></div></main>` +
         foot('العرض', t.i, 2 * n, t.i > 0);
     } else {
       const order = trials(v, t.block, block), k = t.i, target = order[k], x = block.find(y => y.id === target), opts = options(v, t.block, k, target, block);
       html = head(`${v.lang === 'en' ? 'Where is the' : 'وين'} ${esc(wordOf(x, v))}؟`, 'الفهم · الطفل يضغط على الصورة') +
         `<main class="stage"><div class="four" id="four">${opts.map(o => `<button type="button" class="wcard" data-pick="${o.id}" aria-label="صورة"><img src="${pic(o)}" alt="" draggable="false"></button>`).join('')}</div>
-        <div class="score">${hasSound(x, v) ? `<button type="button" class="sbtn" id="again" aria-label="الصوت مرة أخرى">${icon('speaker', 2)}</button>` : ''}</div></main>` +
+        <div class="score"><span class="hint">قل للطفل: «${esc(v.lang === 'en' ? 'Where is the' : 'وين')} ${esc(wordOf(x, v))}؟»</span></div></main>` +
         foot('الفهم', k, order.length, k > 0);
     }
     $('app').innerHTML = html;
@@ -221,14 +212,10 @@
       $('undo').onclick = () => { if (t.i > 0) { t.i--; delete t.name[block[t.i].id]; } else if (t.block > 0) return; next(); };
     } else if (t.phase === 'show') {
       const x = block[t.i % n];
-      setTimeout(() => sound(x, v), 250);
-      if ($('again')) $('again').onclick = () => sound(x, v);
       $('next').onclick = () => { t.i++; if (t.i >= 2 * n) { t.phase = 'comp'; t.i = 0; } next(); };
       $('undo').onclick = () => { if (t.i > 0) t.i--; next(); };
     } else {
-      const order = trials(v, t.block, block), target = order[t.i], x = block.find(y => y.id === target);
-      setTimeout(() => sound(x, v), 250);
-      if ($('again')) $('again').onclick = () => sound(x, v);
+      const order = trials(v, t.block, block), target = order[t.i];
       let lock = false;
       document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
         if (lock) return; lock = true; b.classList.add('picked');
