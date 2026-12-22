@@ -83,7 +83,7 @@
 
   let view = { screen: 'home' };
   const go = patch => { view = { ...view, ...patch }; render(); };
-  const render = () => ({ home: renderHome, start: renderStart, parent: renderParent, combine: renderCombine, name: renderTest, show: renderTest, comp: renderTest, report: renderReport })[view.screen]();
+  const render = () => ({ home: renderHome, start: renderStart, parent: renderParent, combine: renderCombine, name: renderTest, show: renderTest, comp: renderTest, rest: renderTest, report: renderReport })[view.screen]();
 
   // ---- Home: the children on this device ----
   function renderHome() {
@@ -181,6 +181,18 @@
     const foot = (label, k, total, undo) => `<footer class="foot"><button type="button" class="arrow" id="undo" aria-label="الرجوع خطوة" title="الرجوع خطوة" ${undo ? '' : 'disabled'}>${icon('undo', 2)}</button>
       <div class="where"><span>${label} ${Math.min(k + 1, total)} من ${total}</span><div class="track"><i style="width:${Math.round(100 * k / total)}%"></i></div></div><span class="arrow ghost" aria-hidden="true"></span></footer>`;
     let html = '';
+    // Between blocks (2026-12-22): a friend dances and balloons fly; the next block comes in behind a random party.
+    if (t.phase === 'rest') {
+      const F = window.SenbFun, friend = F ? F.ART[FRIENDS[(t.block - 1) % FRIENDS.length]] : '';
+      $('app').innerHTML = `<header class="bar"><button type="button" class="ib" id="toStart" aria-label="صفحة الطفل" title="صفحة الطفل">${icon('back')}</button><div class="grow"><h1 dir="auto">${esc(c.name)}</h1><small>استراحة قصيرة</small></div><span class="pill">المجموعة ${t.block + 1} من ${bl.length}</span></header>
+        <main class="finish">${friend ? `<div class="friend" aria-hidden="true">${friend}</div>` : ''}<h2>أحسنت! انتهت المجموعة ${t.block} من ${bl.length}</h2>
+        <div class="btns"><button type="button" class="btn main" id="nextBlock">المجموعة التالية</button><button type="button" class="btn" id="later">نكمل لاحقاً</button></div></main><div></div>`;
+      $('toStart').onclick = $('later').onclick = () => go({ screen: 'start' });
+      $('nextBlock').onclick = () => { t.phase = 'name'; t.i = 0; touched(v); slide(() => go({ screen: 'name' })); };
+      if (!view.cheered) { view.cheered = true; F?.celebrate?.('none', false); }
+      return;
+    }
+    view.cheered = false;
     if (t.phase === 'name') {
       const x = block[t.i];
       html = head('شو هاد؟', `التسمية · الكلمة: <b dir="auto">${esc(wordOf(x, v))}</b> · تُقبل كلمة الطفل الخاصة`) +
@@ -222,9 +234,9 @@
         (t.comp[target] ||= []).push(b.dataset.pick === target ? 1 : 0); t.i++;
         setTimeout(() => {
           if (t.i >= order.length) {
-            t.block++; t.phase = 'name'; t.i = 0;
-            if (t.block >= bl.length) { t.done = true; touched(v); return party(() => go({ screen: 'report' })); }
-            touched(v); return slide(() => go({ screen: 'name' }));
+            t.block++; t.i = 0;
+            if (t.block >= bl.length) { t.phase = 'name'; t.done = true; touched(v); return party(() => go({ screen: 'report' })); }
+            t.phase = 'rest'; touched(v); return go({ screen: 'rest' });
           }
           visitor(); next();
         }, 380);
@@ -260,6 +272,7 @@
       then(); app.animate([{ transform: `translateX(${-dir * 14}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' });
     };
   }
+  const FRIENDS = ['cat', 'dog', 'frog', 'bird', 'butterfly'];
   let since = 0;
   function visitor() { if (++since < 7 || !window.SenbFun) return; since = 0; setTimeout(() => window.SenbFun.surprise(), 450); }
   function party(then) { const F = window.SenbFun; F?.dismiss(); if (!F) return then(); F.celebrate('none', true).then(then); }
