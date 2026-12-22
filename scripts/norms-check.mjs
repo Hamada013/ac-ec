@@ -1,4 +1,4 @@
-// Daily check (GitHub Actions, .github/workflows/norms-check.yml, 2026-12-21): counts the typically developing
+// Daily check (GitHub Actions, .github/workflows/norms-check.yml, 2026-12-21; first words added 2026-12-22): counts the typically developing
 // children in the 19 norm groups and sends one email when every group has 30 children (first estimates), and one
 // when every group has 100 (proper norms). Each email goes once: the state is kept in research/battery.
 // Secrets: FIREBASE_SA (service account key), MAIL_USER and MAIL_PASS (a Gmail address and its app password),
@@ -6,7 +6,7 @@
 //   node scripts/norms-check.mjs            check, and email when a target is reached
 //   node scripts/norms-check.mjs --dry      print the counts and the email, send nothing
 import tls from 'node:tls';
-import { visits, meta, setMeta, counts, GROUPS, groupLabel, TARGETS } from './research-cloud.mjs';
+import { visits, meta, setMeta, counts, GROUPS, groupLabel, TARGETS, WORD_GROUPS, wordGroupLabel, wordCounts } from './research-cloud.mjs';
 
 const dry = process.argv.includes('--dry');
 
@@ -28,34 +28,38 @@ function sendMail({ user, pass, to, subject, text }) {
   });
 }
 
-const n = counts(await visits()), state = await meta();
-const table = GROUPS.map((_, g) => `${groupLabel(g).padEnd(11)} ${String(n[g]).padStart(4)}`).join('\n');
-const total = n.reduce((a, b) => a + b, 0), lowest = Math.min(...n);
-console.log(`Typical children per group (total ${total}, lowest ${lowest}):\n${table}`);
+// Two studies (2026-12-22): the battery (19 groups) and first words (8 groups of 3 months, Arabic list).
+const STUDIES = [
+  { id: 'battery', name: 'بطارية اللغة', full: 'بطارية اللغة العربية', groups: GROUPS.length, label: groupLabel, count: counts, workbook: 'node scripts/battery-workbook.mjs' },
+  { id: 'words', name: 'الكلمات الأولى', full: 'الكلمات الأولى', groups: WORD_GROUPS.length, label: wordGroupLabel, count: wordCounts, workbook: '' }
+];
+const { MAIL_USER: user, MAIL_PASS: pass, MAIL_TO: to } = process.env;
+let failed = false;
+for (const S of STUDIES) {
+  const n = S.count(await visits(S.id)), state = await meta(S.id);
+  const table = n.map((x, g) => `${S.label(g).padEnd(13)} ${String(x).padStart(4)}`).join('\n');
+  const total = n.reduce((a, b) => a + b, 0), lowest = Math.min(...n);
+  console.log(`${S.id}: typical children per group (total ${total}, lowest ${lowest}):\n${table}`);
+  const reached = lowest >= TARGETS.full && !state.fullSent ? 'full' : lowest >= TARGETS.pilot && !state.pilotSent ? 'pilot' : null;
+  if (!reached) { console.log(`${S.id}: no new target reached.`); continue; }
+  const subject = `${S.name}: وصلنا إلى ${reached === 'full' ? '100 طفل' : '30 طفلاً'} في كل فئة عمرية`;
+  const text = `مرحباً،
 
-const reached = lowest >= TARGETS.full && !state.fullSent ? 'full' : lowest >= TARGETS.pilot && !state.pilotSent ? 'pilot' : null;
-if (!reached) { console.log('No new target reached.'); process.exit(0); }
-
-const T = TARGETS[reached];
-const subject = reached === 'full' ? 'بطارية اللغة: وصلنا إلى 100 طفل في كل فئة عمرية' : 'بطارية اللغة: وصلنا إلى 30 طفلاً في كل فئة عمرية';
-const text = `مرحباً،
-
-${reached === 'full'
-    ? 'وصلت بيانات بطارية اللغة العربية إلى 100 طفل بنمو طبيعي في كل فئة من الفئات العمرية الـ19. هذا عدد كافٍ لبناء المعايير الكاملة (الدرجات المعيارية والمئينات) بدلاً من القيم التقديرية.'
-    : 'وصلت بيانات بطارية اللغة العربية إلى 30 طفلاً بنمو طبيعي في كل فئة من الفئات العمرية الـ19. هذا يكفي لأول تقدير للمعايير ولمراجعة البنود. المعايير الكاملة تحتاج إلى 100 طفل في كل فئة.'}
+وصلت بيانات ${S.full} إلى ${reached === 'full' ? '100 طفل' : '30 طفلاً'} بنمو طبيعي في كل فئة من الفئات العمرية الـ${S.groups}. ${reached === 'full'
+    ? 'هذا عدد كافٍ لبناء المعايير الكاملة (المئينات) بدلاً من القيم التقديرية.'
+    : 'هذا يكفي لأول تقدير للمعايير ولمراجعة البنود. المعايير الكاملة تحتاج إلى 100 طفل في كل فئة.'}
 
 عدد الأطفال في كل فئة (الطفل يُحسب مرة واحدة في كل فئة):
 ${table}
 المجموع: ${total}
 
-الخطوة التالية: افتح Claude في مجلد ac-ec واطلب بناء ${reached === 'full' ? 'المعايير' : 'التقدير الأول للمعايير'}. ورقة العمل على الماك:
-node scripts/battery-workbook.mjs
+الخطوة التالية: افتح Claude في مجلد ac-ec واطلب بناء ${reached === 'full' ? 'المعايير' : 'التقدير الأول للمعايير'} لـ${S.name}.${S.workbook ? ` ورقة العمل على الماك:\n${S.workbook}` : ''}
 
-هذه رسالة تلقائية من الفحص اليومي لبطارية اللغة.`;
-
-if (dry) { console.log(`\n--- would send (${reached}, ${T}) ---\n${subject}\n\n${text}`); process.exit(0); }
-const { MAIL_USER: user, MAIL_PASS: pass, MAIL_TO: to } = process.env;
-if (!user || !pass || !to) { console.error('Target reached, but MAIL_USER, MAIL_PASS or MAIL_TO is missing.'); process.exit(1); }
-await sendMail({ user, pass, to, subject, text });
-await setMeta({ [reached === 'full' ? 'fullSent' : 'pilotSent']: new Date().toISOString(), ...(reached === 'full' && !state.pilotSent ? { pilotSent: new Date().toISOString() } : {}) });
-console.log(`Sent the ${reached} email.`);
+هذه رسالة تلقائية من الفحص اليومي.`;
+  if (dry) { console.log(`\n--- would send (${S.id}, ${reached}) ---\n${subject}\n\n${text}`); continue; }
+  if (!user || !pass || !to) { console.error('Target reached, but MAIL_USER, MAIL_PASS or MAIL_TO is missing.'); failed = true; continue; }
+  await sendMail({ user, pass, to, subject, text });
+  await setMeta({ [reached === 'full' ? 'fullSent' : 'pilotSent']: new Date().toISOString(), ...(reached === 'full' && !state.pilotSent ? { pilotSent: new Date().toISOString() } : {}) }, S.id);
+  console.log(`${S.id}: sent the ${reached} email.`);
+}
+if (failed) process.exit(1);

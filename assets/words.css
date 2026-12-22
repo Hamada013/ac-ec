@@ -1,0 +1,62 @@
+/* First words (2026-12-22): on top of battery.css. Every test screen fits one iPad screen with no scrolling;
+   the report scrolls only when it is longer than the screen. */
+.wstart{min-height:0;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:18px;width:100%;justify-content:center}
+.mode{min-height:200px;border:2px solid var(--line);border-radius:22px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center}
+.mode svg{width:44px;height:44px;color:var(--g)}
+.mode b{font-size:22px}.mode small{color:var(--mute);font-size:14px}
+.mode .st{margin-top:6px;font-size:14px;background:var(--soft);color:var(--g);border-radius:999px;padding:2px 12px;font-weight:600}
+.opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.seg button{min-height:48px;padding:0 16px;border:0;background:#fff;font-size:15px}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--g);font-weight:700}
+.wstart .hint{text-align:center;max-width:640px}
+
+/* Parents' list: one group, cards as big as the stage allows */
+.wgrid{display:grid;grid-template-columns:repeat(var(--cols,4),var(--s,160px));gap:12px;justify-content:center;align-content:center;min-height:0;height:100%}
+.stage:has(.wgrid){grid-template-rows:1fr}
+.wcard{position:relative;border:3px solid var(--line);border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;padding:6px 6px 4px;min-height:0;transition:border-color .15s,background .15s}
+.wgrid .wcard{width:var(--s,160px);height:calc(var(--s,160px) * 1.18)}
+.wcard img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.wcard b{font-size:clamp(15px,1.7vw,21px);line-height:1.3}
+.wcard.u{border-color:#3f7ea6;background:#eef5fa}.wcard.s{border-color:var(--g);background:var(--soft)}
+.wcard .tag{position:absolute;top:6px;inset-inline-end:6px;font-size:12.5px;border-radius:9px;padding:0 7px;color:#fff;background:var(--g)}
+.wcard.u .tag{background:#3f7ea6}
+.wcard.picked{border-color:#3b4a5e;border-width:4px}
+
+/* Child test */
+.stage:has(.one),.stage:has(.four){grid-template-rows:1fr auto}
+.one{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.one img{max-width:min(560px,80vw);width:100%;min-height:0;flex:1;object-fit:contain;pointer-events:none;user-select:none}
+.one.show b{font-size:clamp(30px,4.4vw,48px)}
+.four{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;min-height:0;width:min(100%,calc((100dvh - 230px) * 1.25));margin:0 auto}
+.four .wcard{padding:10px}
+.score .btn{min-width:160px}
+.arrow.ghost{visibility:hidden}
+.wq{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.wq h2{font-size:clamp(24px,3vw,32px);margin:0}
+.wq .rate{width:min(620px,100%)}
+
+/* Report */
+.wrep{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:auto;gap:10px;padding:10px 14px;overflow:auto;align-content:start;min-height:0}
+.wrep .rc{min-height:auto;overflow:visible}
+.wrep .wide{grid-column:1/-1}
+.wrep .rtiles{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;min-height:auto;grid-template-rows:none}
+.wrep .rt{flex:1 1 160px;flex-direction:column;gap:0;border-top:4px solid var(--c,var(--line))}
+.wrep .rt span{color:var(--mute);font-size:14px}.wrep .rt small{color:var(--mute);font-size:13px}
+.wrep .rt .num.small{font-size:22px}
+.wrep svg{width:100%;max-width:760px;height:auto;flex:none;display:block;margin:0 auto}
+.wrep .rnote{padding:4px 0 0}
+.wrep .chart-axis{font-size:12px;color:var(--mute);text-align:center;margin:0}
+.wflag{margin-top:8px;border-inline-start:4px solid #c05621;background:#fdf1e8;border-radius:10px;padding:6px 12px}
+.wflag p{margin:2px 0;font-size:14px}
+.wgoals{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:15px}
+.chart-legend{display:flex;gap:16px;justify-content:center;margin:4px 0 0;font-size:13px;color:var(--mute)}
+.chart-legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-inline-end:6px;vertical-align:-1px}
+@media (max-width:760px){.modes{grid-template-columns:1fr}.mode{min-height:140px}.wrep{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{height:auto;overflow:visible}#app{height:auto;display:block}
+  .wrep{overflow:visible}.rc{break-inside:avoid;box-shadow:none}
+}

@@ -52,24 +52,24 @@ const value = x => x === null || x === undefined ? { nullValue: null } : typeof 
   : Array.isArray(x) ? { arrayValue: { values: x.map(value) } } : typeof x === 'object' ? { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, value(v)])) } } : { stringValue: String(x) };
 
 // ---- Reading and writing ----
-export async function visits() {
+export async function visits(study = 'battery') {
   const out = []; let page = '';
   do {
-    const r = await fetch(`${API}/research/battery/visits?pageSize=300${page ? `&pageToken=${page}` : ''}`, { headers: { authorization: `Bearer ${await auth()}` } });
+    const r = await fetch(`${API}/research/${study}/visits?pageSize=300${page ? `&pageToken=${page}` : ''}`, { headers: { authorization: `Bearer ${await auth()}` } });
     if (!r.ok) throw Error(`Reading the research visits failed (${r.status})`);
     const j = await r.json(); for (const d of j.documents || []) out.push({ id: d.name.split('/').pop(), ...plain({ mapValue: d }) });
     page = j.nextPageToken || '';
   } while (page);
   return out;
 }
-export async function meta() {
-  const r = await fetch(`${API}/research/battery`, { headers: { authorization: `Bearer ${await auth()}` } });
+export async function meta(study = 'battery') {
+  const r = await fetch(`${API}/research/${study}`, { headers: { authorization: `Bearer ${await auth()}` } });
   if (r.status === 404) return {}; if (!r.ok) throw Error(`Reading the research state failed (${r.status})`);
   return plain({ mapValue: await r.json() }) || {};
 }
-export async function setMeta(fields) {
+export async function setMeta(fields, study = 'battery') {
   const mask = Object.keys(fields).map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
-  const r = await fetch(`${API}/research/battery?${mask}`, { method: 'PATCH', headers: { authorization: `Bearer ${await auth()}`, 'content-type': 'application/json' }, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, value(v)])) }) });
+  const r = await fetch(`${API}/research/${study}?${mask}`, { method: 'PATCH', headers: { authorization: `Bearer ${await auth()}`, 'content-type': 'application/json' }, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, value(v)])) }) });
   if (!r.ok) throw Error(`Saving the research state failed (${r.status})`);
 }
 
@@ -83,3 +83,16 @@ export function firstPerGroup(list) {
   return out;
 }
 export const counts = list => { const n = GROUPS.map(() => 0); for (const v of firstPerGroup(list)) n[v.group]++; return n; };
+
+// ---- First words (2026-12-22): research/words/visits, Arabic list only, 3-month groups from 8 to 30 months ----
+export const WORD_GROUPS = [[8, 10], [11, 13], [14, 16], [17, 19], [20, 22], [23, 25], [26, 28], [29, 30]];
+export const wordGroupLabel = g => `${WORD_GROUPS[g][0]}–${WORD_GROUPS[g][1]} شهراً`;
+export const wordGroupOf = m => m == null || m < 8 || m > 30 ? null : Math.min(7, Math.floor((m - 8) / 3));
+export function wordCounts(list) {
+  const seen = new Set(), n = WORD_GROUPS.map(() => 0);
+  for (const v of list.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)))) {
+    const g = wordGroupOf(v.normAge ?? v.age); if (g === null || !v.typical || v.lang !== 'ar') continue;
+    const k = `${v.child}|${g}`; if (seen.has(k)) continue; seen.add(k); n[g]++;
+  }
+  return n;
+}

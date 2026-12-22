@@ -103,7 +103,7 @@
   // ---- Home ----
   function renderHome() {
     const list = store.children.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ar'));
-    $('app').innerHTML = `<header class="bar"><img src="icons/logo.webp" alt=""><div class="grow"><h1>بطارية اللغة العربية</h1><small>الفهم والتعبير · من الولادة حتى 12:11</small></div></header>
+    $('app').innerHTML = `<header class="bar"><img src="icons/logo.webp" alt=""><div class="grow"><h1>بطارية اللغة العربية</h1><small>الفهم والتعبير · من الولادة حتى 12:11</small></div><a class="btn" href="words.html">الكلمات الأولى</a></header>
       <main class="home"><section class="panel"><h2>الأطفال</h2>
       ${list.length ? `<div class="kids">${list.map(c => { const n = (c.battery || []).length;
         return `<button type="button" class="kid" data-kid="${esc(c.id)}"><span class="av">${esc(String(c.name).trim()[0] || '')}</span><span><b dir="auto">${esc(c.name)}</b><small>${n ? (n === 1 ? 'زيارة واحدة' : n === 2 ? 'زيارتان' : n + ' زيارات') : 'لا زيارات بعد'}</small></span></button>`; }).join('')}</div>`

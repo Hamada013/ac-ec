@@ -26,7 +26,7 @@ jobs:
       - name: Verify the release matches every app and media file
         run: node scripts/build-release.cjs --check
       - name: Run app checks
-        run: node tests/model.test.cjs
+        run: node tests/model.test.cjs && node tests/words.test.cjs
       - name: Prepare the site
         run: |
           mkdir _site
