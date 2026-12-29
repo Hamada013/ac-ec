@@ -26,11 +26,11 @@ Only the place of the worm changes; the worm and the apple stay the same. Produc
 
 | n | Ages | Type | Prompt (you say) | Target | Pictures | Note |
 |---|---|---|---|---|---|---|
-| S1 | 2:6 | C | «فرجيني الدودة جوّا التفاحة» | جوّا | *wIn, wTop, wUnder |  |
-| S2 | 2:6 | C | «فرجيني الدودة فوق التفاحة» | فوق / على | wSide, *wTop, wUnder |  |
-| S3 | 3:0 | C | «فرجيني الدودة تحت التفاحة» | تحت | wTop, wIn, *wUnder |  |
-| S4 | 3:6 | C | «فرجيني الدودة جنب التفاحة» | جنب | *wSide, wBehind, wIn |  |
-| S5 | 4:0 | C | «فرجيني الدودة ورا التفاحة» | ورا | wSide, wIn, *wBehind |  |
+| S1 | 2:6 | C | «وين الدودة جوّا التفاحة؟» | جوّا | *wIn, wTop, wUnder |  |
+| S2 | 2:6 | C | «وين الدودة فوق التفاحة؟» | فوق / على | wSide, *wTop, wUnder |  |
+| S3 | 3:0 | C | «وين الدودة تحت التفاحة؟» | تحت | wTop, wIn, *wUnder |  |
+| S4 | 3:6 | C | «وين الدودة جنب التفاحة؟» | جنب | *wSide, wBehind, wIn |  |
+| S5 | 4:0 | C | «وين الدودة ورا التفاحة؟» | ورا | wSide, wIn, *wBehind |  |
 | S6 | 3:0 | P | «وين الدودة؟» | فوق التفاحة / على التفاحة | *wTop |  |
 | S7 | 3:6 | P | «وين البنت؟» | تحت الطاولة | *girlUnder |  |
 | S8 | 4:0 | P | «وين الولد؟» | فوق الشجرة / عالشجرة | scene sc_treeTop |  |
@@ -106,8 +106,8 @@ Subject relatives before object relatives (Botwinik et al. 2015). The same scene
 | n | Ages | Type | Prompt (you say) | Target | Pictures | Note |
 |---|---|---|---|---|---|---|
 | S45 | 5:0 | P | (بطاقتين) «أنا بدي الولد اللي تحت الشجرة. وإنت بدك الولد …؟» | اللي فوق الشجرة | scene sc_treeUnder, scene sc_treeTop |  |
-| S46 | 6:0 | C | «فرجيني الحيوان اللي عم يلحق الفارة» | القطة | scene sc_catMouse, mouse, *cat, dog |  |
-| S47 | 7:0 | C | «فرجيني الحيوان اللي القطة عم تلحقو» | الفارة | scene sc_catMouse, cat, dog, *mouse |  |
+| S46 | 6:0 | C | «وين الحيوان اللي عم يلحق الفارة؟» | القطة | scene sc_catMouse, mouse, *cat, dog |  |
+| S47 | 7:0 | C | «وين الحيوان اللي القطة عم تلحقو؟» | الفارة | scene sc_catMouse, cat, dog, *mouse |  |
 | S48 | 7:0 | P | (بطاقتين) «أنا بدي القطط اللي مسكو العصفور. وإنت بدك القطة …؟» | اللي مسكوها الكلاب | scene sc_catsBird, scene sc_dogsCat |  |
 | S49 | 8:0 | P | «كمّل: لو عندي جناحات، …؟» (بلا صورة) | كنت طرت / كنت بطير | none |  |
 | S50 | 9:0 | P | «قول الجملتين بجملة وحدة: الولد عم يركض. الولد لابس أحمر.» | الولد اللي لابس أحمر عم يركض | none |  |
@@ -142,7 +142,6 @@ Subject relatives before object relatives (Botwinik et al. 2015). The same scene
 
 | Items | Meaning | Options |
 |---|---|---|
-| S1, S2, S3, S4, S5, S46, S47 | show me | فرجيني / ورجيني / دلّني على |
 | S1 | inside | جوّا / بقلب / جوّات |
 | S4, S9 | next to | جنب / حدّ / بجنب |
 | S5 | behind | ورا / خلف |

@@ -1,6 +1,5 @@
 // Phrases to check: [text to find in prompts, meaning, options (first = what the draft uses), note]
 const WORDS=[
-['فرجيني','show me',['فرجيني','ورجيني','دلّني على'],''],
 ['جوّا','inside',['جوّا','بقلب','جوّات'],''],
 ['جنب','next to',['جنب','حدّ','بجنب'],''],
 ['ورا','behind',['ورا','خلف'],''],

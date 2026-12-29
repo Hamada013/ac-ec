@@ -1,12 +1,12 @@
 // [n, part, age, type, prompt, target, cards]; card = [pictureKey, count, isTarget]; pictureKey null = picture still needed
-const P={sadGirl:'voc:4/24',plate:'voc:11/25',pencil:'voc:14/36',pencilShort:'voc:14/35',stadium:'voc:31/17',fisher:'voc:37/17',kitchen:'voc:24/20',library:'voc:31/13',ball:'voc:10/2',book:'sen:03 object/17',car:'voc:10/9',balloon:'voc:11/2',girl:'sen:01 subject/2',boy:'sen:01 subject/1',boys:'sen:01 subject/4',girls:'sen:01 subject/9',
-hand:'voc:3/21',bath:'voc:29/2',dog:'voc:15/4',house:'voc:24/18',teacher:'voc:37/34',banana:'voc:6/3',knife:'voc:11/21',window:'voc:24/45',
-happyBoy:'voc:4/12',happyGirl:'voc:4/13',sadBoy:'voc:4/22',bus:'voc:23/4',red:'voc:32/10',flower:'voc:13/19',rooster:'voc:21/5',hen:'voc:21/4',bull:'voc:21/1',cow:'voc:21/6',
-cat:'voc:15/2',nose:'voc:3/27',doll:'voc:10/10',eat:'voc:2/1',drink:'voc:2/2',sleep:'voc:2/7',play:'voc:34/15',wash:'voc:2/3',kick:'voc:2/25',cup:'voc:11/17',
-elephant:'voc:20/3',chef:'voc:37/5',chair:'voc:11/11',raccoon:'voc:20/18',girlDrink:'bank:1 VOCABULARY/مشكل/بنت تشرب.png',glass:'bank:app bank/common itelms/glass.png',fullGlass:'voc:8/8',doorShut:'voc:14/9',doorOpen:'voc:14/10',keys:'voc:11/20',playground:'voc:26/6',driver:'sen:01 subject/36',broom:'voc:11/19',family:'voc:9/4',apple:'voc:6/1',mouse:'voc:21/14',giraffe:'voc:20/7',painter:'voc:37/21',long:'voc:14/36',short:'voc:14/35'};
+const P={sadGirl:'new:sadgirl',plate:'new:plate',pencil:'voc:14/36',pencilShort:'voc:14/35',stadium:'new:stadium',fisher:'new:fisherman',kitchen:'new:kitchen',library:'new:library',ball:'new:ball',book:'new:book',car:'new:car',balloon:'voc:11/2',girl:'new:girl',boy:'new:boy',boys:'new:kids',girls:'new:girls',
+hand:'new:hand',bath:'new:bathroom',dog:'new:dog',house:'new:house',teacher:'new:teacher',banana:'new:banana',knife:'voc:11/21',window:'new:window',
+happyBoy:'new:happyboy',happyGirl:'new:happygirl',sadBoy:'new:sadboy',bus:'new:bus',red:'new:red',flower:'new:flower',rooster:'new:rooster',hen:'new:chicken',bull:'new:bull',cow:'new:cow',
+cat:'new:cat',nose:'new:nose',doll:'new:doll',eat:'new:eat',drink:'new:drink',sleep:'new:sleep',play:'new:playout',wash:'new:wash',kick:'new:kick',cup:'new:cup',
+elephant:'new:elephant',chef:'new:cook',chair:'new:chair',raccoon:'new:creature',girlDrink:'new:girldrink',glass:'new:glass',fullGlass:'new:water',doorShut:'new:closed',doorOpen:'new:open',keys:'new:key',playground:'new:playground',driver:'new:driver',broom:'voc:11/19',family:'new:family',apple:'new:apple',mouse:'new:mouse',giraffe:'new:giraffe',painter:'new:painter',long:'voc:14/36',short:'voc:14/35'};
 const ITEMS=[
-['M1','A','2:6','C','«فرجيني الطابات»','الطابات',[['ball',1],['ball',4,1]]],
-['M2','A','2:6','C','«فرجيني الطابة»','الطابة',[['ball',4],['ball',1,1]]],
+['M1','A','2:6','C','«وين الطابات؟»','الطابات',[['ball',1],['ball',4,1]]],
+['M2','A','2:6','C','«وين الطابة؟»','الطابة',[['ball',4],['ball',1,1]]],
 ['M3','A','3:0','C','«وين الكتابين؟»','الكتابين',[['book',1],['book',2,1],['book',4]]],
 ['M4','A','3:0','P','«هون في سيارة وحدة، وهون في كتير …؟»','سيارات',[['car',1],['car',4,1]]],
 ['M5','A','3:0','P','«هون في طابة وحدة، وهون في كتير …؟»','طابات',[['ball',1],['ball',4,1]]],
@@ -42,7 +42,7 @@ const ITEMS=[
 ['M35','B','6:0','P','«هي البنت مبسوطة، وهدول البنات …؟»','مبسوطات',[['happyGirl',1],['girls',1,1]]],
 ['M36','C','3:0','C','«وين الكلب الكبير؟»','الكلب الكبير',[['dog',1,1,'كبير','big'],['dog',1,0,'صغير','small'],['cat',1,0,'كبيرة','big'],['cat',1,0,'صغيرة','small']]],
 ['M37','C','4:0','P','«أنا بدي الولد الصغير. وإنت بدك الولد …؟»','الكبير (مع ال)',[['happyBoy',1,1,'','big'],['happyBoy',1,0,'','small']]],
-['M38','C','3:0','P','(أشر على مناخير الطفل) «هاد مناخير مين؟»','مناخيري',[['nose',1]]],
+['M38','C','3:0','P','(أشر على أنف الطفل) «هاد أنف مين؟»','أنفي / مناخيري',[['nose',1]]],
 ['M39','C','3:6','P','«هاي طابة البنت. هاي طابة …؟»','طابتها',[['girl',1],['ball',1,1]]],
 ['M40','C','3:6','P','«هاي لعبة الولد. هاي لعبة …؟»','لعبتو',[['boy',1],['doll',1,1]]],
 ['M41','C','4:0','P','(أشر على الطفل) «هاد الكتاب إلك. هاد كتاب …؟»','كتابك / كتابي',[['book',1,1]]],

@@ -1,7 +1,7 @@
 // Sound awareness (الوعي الصوتي), draft 1.
 // PARTS: [id, title, age, mode('tap' child taps a picture | 'say' therapist taps + / −), how to say it]
 // ITEMS: [n, part, prompt (therapist says), right answer, cards: first = target picture key; for 'tap' the others are the choices]
-const P={zait:'voc:5/22',heart:'voc:38/10',book:'voc:10/6',umbrella:'voc:11/38',balloon:'voc:11/2',tooth:'sen:03 object/117',pillow:'voc:24/26',watch:'voc:11/41',tree:'voc:27/26',chair:'voc:11/11',cow:'voc:21/6',carrot:'sen:03 object/27',mouse:'sen:01 subject/77',duck:'voc:15/5',car:'voc:10/9',tv:'voc:24/42',butterfly:'voc:18/5',bear:'voc:20/2',sun:'sen:03 object/111',house:'voc:24/18',banana:'voc:6/3',fish:'voc:15/6',elephant:'voc:20/3',dog:'voc:15/4',door:'voc:11/13',cat:'voc:15/2',apple:'voc:6/1',giraffe:'voc:20/7',tomato:'voc:7/27',horse:'voc:21/13',rooster:'voc:16/5',eye:'voc:3/14',moon:'voc:38/9'};
+const P={zait:'new:oil',heart:'new:heart',book:'new:book',umbrella:'new:umbrella',balloon:'voc:11/2',tooth:'sen:03 object/117',pillow:'new:pillow',watch:'voc:11/41',tree:'new:tree',chair:'new:chair',cow:'new:cow',carrot:'new:carrot',mouse:'new:mouse',duck:'new:duck',car:'new:car',tv:'new:tv',butterfly:'new:butterfly',bear:'new:bear',sun:'new:sun',house:'new:house',banana:'new:banana',fish:'new:fish',elephant:'new:elephant',dog:'new:dog',door:'new:door',cat:'new:cat',apple:'new:apple',giraffe:'new:giraffe',tomato:'new:tomato',horse:'new:horse',rooster:'new:rooster',eye:'new:eye',moon:'new:moon'};
 const PARTS=[
 ['A','دمج المقاطع','4:6','tap','قول المقاطع بفاصل ثانية: «مو … زة». الطفل بيكبس عالصورة.'],
 ['B','عدّ المقاطع','4:6','say','قول الكلمة، والطفل بيسقّف لكل مقطع. صح إذا العدد صح.'],

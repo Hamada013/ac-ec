@@ -3,11 +3,11 @@
    Writes assets/battery-data.js and the card pictures in images/battery/<subtest>/.
    Run: node battery/build.cjs            (data and missing pictures)
         node battery/build.cjs --pictures (rebuild every picture)
-   Pictures come from the كلمة and جملة libraries and the picture bank on this Mac. */
+   Pictures come from the new set (style of «ما اسمي؟»), the كلمة and جملة libraries and the picture bank on this Mac. */
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ROOT=path.join(__dirname,'..'),SRC=path.join(__dirname,'src');
-const LIB={voc:'/Users/mac/General/vs code/vocabulary-builder/images/',sen:'/Users/mac/General/vs code/sentences-builder/images/',bank:'/Users/mac/General/picture bank/'};
+const LIB={voc:'/Users/mac/General/vs code/vocabulary-builder/images/',sen:'/Users/mac/General/vs code/sentences-builder/images/',bank:'/Users/mac/General/picture bank/',new:'/Users/mac/General/vs code/previews/ac-ec-new/art/'};
 const SHARP=['/Users/mac/General/vs code/speech-website/node_modules/sharp','sharp'];
 const ALL=process.argv.includes('--pictures');
 
@@ -22,7 +22,7 @@ const img=(sid,key,P)=>{if(!key)return null;const id=fileId(key.replace(/\//g,'-
 // card [key,count,isTarget,label,size] -> {img,count,target,label,size}
 const card=(sid,P)=>c=>({img:img(sid,c[0],P),count:c[1]||1,target:!!c[2],label:c[3]||'',size:c[4]||''});
 
-const out={version:'2026-12-21',subtests:[]};
+const out={version:'2026-12-29',subtests:[]};
 const add=s=>out.subtests.push(s);
 
 // 1 Early communication: rated by band.
@@ -52,10 +52,10 @@ for(const [sid,no,dir,title,stop] of [['vocab',2,'02-vocabulary','المفردا
   items:ITEMS.map(([n,level,age,sentence,structure,keep,link,pic])=>({n,part:String(level),age:months(age),mode:'repeat',prompt:sentence,answer:keep,structure,link:link==='—'?'':link,cards:[{img:img('rep',pic,P),count:1,target:false,label:'',size:pic.startsWith('sc_')?'scene':''}]}))});}
 
 // 6 Narrative: two stories of 6 pictures.
-{const {STORIES,LINKS,FEEL}=load('06-narrative');const SEQ={A:[11,[1,8,4,5,9,10]],C:[12,[3,4,5,8,7,9]]};
+{const {STORIES,LINKS,FEEL}=load('06-narrative');
  add({id:'story',no:6,title:'السرد',ages:range('4:0–12:11'),rule:'all',links:LINKS,feel:FEEL,
   stories:STORIES.map(s=>({id:s.id,title:s.title,mode:s.mode,model:s.model,
-   pictures:SEQ[s.id][1].map(n=>img('story',`bank:app bank/sequencing/${SEQ[s.id][0]}/image${n}.png`,null)),
+   pictures:[1,2,3,4,5,6].map(n=>img('story',`new:${s.id}${n}`,null)),
    parts:s.parts.map(([pic,group,name,ok])=>({pic,group,name,ok})),
    questions:s.questions.map(([q,a],i)=>({n:`${s.id}Q${i+1}`,prompt:q,answer:a}))}))});}
 
@@ -84,19 +84,19 @@ console.log('data:',out.subtests.map(s=>`${s.no}.${s.id}`).join(' '),'·',count,
 (async()=>{let sharp;for(const p of SHARP){try{sharp=require(p);break;}catch{}}if(!sharp){console.log('sharp not found: pictures skipped');return;}
  const src=v=>{const i=v.indexOf(':'),k=v.slice(0,i),r=v.slice(i+1);if(k==='tmp')return path.join(__dirname,'tmp',r);return LIB[k]+r+(/\.\w+$/.test(r)?'':'.webp');};
  const trim=async v=>sharp(await sharp(src(v)).flatten({background:'#fff'}).trim({background:'#fff',threshold:18}).toBuffer());
- const W=320;const blank=()=>sharp({create:{width:W,height:W,channels:3,background:'#fff'}});
+ const W=480;const blank=()=>sharp({create:{width:W,height:W,channels:3,background:'#fff'}});
  const ref=(P,k)=>P?P[k]:k;
- async function single(P,k){const f=await (await trim(ref(P,k))).resize(300,300,{fit:'inside'}).toBuffer();return blank().composite([{input:f,gravity:'center'}]);}
- async function scene(P,k){return sharp(await sharp(src(ref(P,k))).flatten({background:'#fff'}).resize(480,270,{fit:'cover'}).toBuffer());}
- async function seq(P,k){return sharp(await sharp(src(k)).flatten({background:'#fff'}).resize(480,480,{fit:'contain',background:'#fff'}).toBuffer());}
- async function stack(P,parts){const g=await (await trim(ref(P,parts[0]))).resize({width:300,height:185,fit:'inside'}).toBuffer({resolveWithObject:true});const o=await (await trim(ref(P,parts[1]))).resize({width:200,height:115,fit:'inside'}).toBuffer({resolveWithObject:true});
-  return blank().composite([{input:g.data,left:Math.round((W-g.info.width)/2),top:8},{input:o.data,left:Math.round((W-o.info.width)/2),top:W-8-o.info.height}]);}
+ async function single(P,k){const f=await (await trim(ref(P,k))).resize(450,450,{fit:'inside'}).toBuffer();return blank().composite([{input:f,gravity:'center'}]);}
+ async function scene(P,k){return sharp(await (await trim(ref(P,k))).resize(760,475,{fit:'contain',background:'#fff'}).extend({top:12,bottom:13,left:20,right:20,background:'#fff'}).toBuffer());}
+ async function seq(P,k){return sharp(await (await trim(k)).resize(700,700,{fit:'contain',background:'#fff'}).extend({top:10,bottom:10,left:10,right:10,background:'#fff'}).toBuffer());}
+ async function stack(P,parts){const g=await (await trim(ref(P,parts[0]))).resize({width:450,height:278,fit:'inside'}).toBuffer({resolveWithObject:true});const o=await (await trim(ref(P,parts[1]))).resize({width:300,height:172,fit:'inside'}).toBuffer({resolveWithObject:true});
+  return blank().composite([{input:g.data,left:Math.round((W-g.info.width)/2),top:12},{input:o.data,left:Math.round((W-o.info.width)/2),top:W-12-o.info.height}]);}
  async function combo(P,key){if(key.includes('/'))return stack(P,key.split('/'));const parts=key.split('+');if(/boys|kids/.test(parts[0]))return stack(P,parts);
-  const same=parts.every(p=>p===parts[0]);const TH=k=>/boys|kids|family/.test(k)?250:null;const raw=[];
-  for(const [i,k] of parts.entries()){const h=TH(k)||(same?250:(i===0?290:190));raw.push(await (await trim(ref(P,k))).resize({height:h}).toBuffer({resolveWithObject:true}));}
-  let w=raw.reduce((a,b)=>a+b.info.width,0)+10*(raw.length-1);const f=Math.min(1,300/w);const bufs=[];for(const b of raw)bufs.push(f<1?await sharp(b.data).resize(Math.round(b.info.width*f)).toBuffer({resolveWithObject:true}):b);
-  w=bufs.reduce((a,b)=>a+b.info.width,0)+10*(bufs.length-1);let x=Math.round((W-w)/2);
-  return blank().composite(bufs.map(b=>{const c={input:b.data,left:Math.max(0,x),top:Math.max(0,W-10-b.info.height)};x+=b.info.width+10;return c;}));}
+  const same=parts.every(p=>p===parts[0]);const TH=k=>/boys|kids|family/.test(k)?375:k==='dad'?435:k==='mum'&&parts[0]==='dad'?400:null;const raw=[];
+  for(const [i,k] of parts.entries()){const h=TH(k)||(same?375:(i===0?435:285));raw.push(await (await trim(ref(P,k))).resize({height:h}).toBuffer({resolveWithObject:true}));}
+  let w=raw.reduce((a,b)=>a+b.info.width,0)+15*(raw.length-1);const f=Math.min(1,450/w);const bufs=[];for(const b of raw)bufs.push(f<1?await sharp(b.data).resize(Math.round(b.info.width*f)).toBuffer({resolveWithObject:true}):b);
+  w=bufs.reduce((a,b)=>a+b.info.width,0)+15*(bufs.length-1);let x=Math.round((W-w)/2);
+  return blank().composite(bufs.map(b=>{const c={input:b.data,left:Math.max(0,x),top:Math.max(0,W-15-b.info.height)};x+=b.info.width+15;return c;}));}
  // The 3-car row used by sentence repetition R5.
  fs.mkdirSync(path.join(__dirname,'tmp'),{recursive:true});
  const repP=load('05-sentence-repetition').P;await (await combo(repP,'car+car+car')).png().toFile(path.join(__dirname,'tmp/cars3.png'));

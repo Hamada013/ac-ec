@@ -28,8 +28,8 @@ Rule: a plural target never sits next to a card of two. In spoken Arabic two bal
 
 | n | Ages | Type | Prompt (you say) | Target | Pictures |
 |---|---|---|---|---|---|
-| M1 | 2:6 | C | «فرجيني الطابات» | the card with many balls (cards: 1, many) | voc ball ×1, ×4 |
-| M2 | 2:6 | C | «فرجيني الطابة» (same two cards as M1, order swapped) | 1 ball | ball ×4, ×1 |
+| M1 | 2:6 | C | «وين الطابات؟» | the card with many balls (cards: 1, many) | voc ball ×1, ×4 |
+| M2 | 2:6 | C | «وين الطابة؟» (same two cards as M1, order swapped) | 1 ball | ball ×4, ×1 |
 | M3 | 3:0 | C | «وين الكتابين؟» | 2 books | book ×1, ×2, ×4 |
 | M4 | 3:0 | P | «هون في سيارة وحدة، وهون في كتير …؟» | سيارات | car ×1, ×4 |
 | M5 | 3:0 | P | «هون في طابة وحدة، وهون في كتير …؟» | طابات | ball |
@@ -84,7 +84,7 @@ Where the ages come from: Arabic marks gender and number on nouns, adjectives an
 |---|---|---|---|---|---|
 | M36 | 3:0 | C | «وين الكلب الكبير؟» (big/little dog, big/little cat) | big dog | voc dogs, cats |
 | M37 | 4:0 | P | «أنا بدي الولد الصغير. وإنت بدك الولد …؟» (same boy, big and small) | الكبير (ال on the adjective); «كبير» without ال = ✗ | boy, two sizes |
-| M38 | 3:0 | P | point to the child's own nose: «هاد مناخير مين؟» | مناخيري | none |
+| M38 | 3:0 | P | point to the child's own nose: «هاد أنف مين؟» | مناخيري | none |
 | M39 | 3:6 | P | «هاي طابة البنت. هاي طابة …؟» (point to girl) | طابتها | girl, ball |
 | M40 | 3:6 | P | «هاي لعبة الولد. هاي لعبة …؟» | لعبتو | boy, toy |
 | M41 | 4:0 | P | point to the child: «هاد الكتاب إلك. هاد كتاب …؟» | كتابك or كتابي | book |

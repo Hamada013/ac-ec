@@ -1,27 +1,27 @@
 // Sentences subtest (التراكيب), draft 1. Card: [key, count, isTarget, label, size]. size 'scene' = the picture the question is about (not tapped).
 const A='sen:advanced/';
-const P={
-wTop:'voc:12/9',wUnder:'voc:12/10',wIn:'voc:12/6',wSide:'voc:12/8',wBehind:'voc:12/1',wBetween:'voc:12/2',
-girlOn:'voc:33/81',girlUnder:'voc:33/82',
-sc_treeTop:A+'4/8/1',sc_treeUnder:A+'4/8/2',
-sc_police:A+'6/1/17',sc_dogsCat:A+'3/2/10',sc_catsBird:A+'3/2/11',sc_ghosts:A+'3/2/24',
-sc_boyEat:A+'6/1/1',sc_girlEat:A+'6/1/2',sc_ateApple:A+'5/5/1',sc_wantsApple:A+'6/4/1',
-sc_eatDrink:A+'4/2/1',sc_cookSweep:A+'6/2/7',sc_catMouse:A+'6/3/15',sc_jacket:A+'6/1/6',cake:'voc:11/8',bed:'voc:24/2',school:'voc:31/16',sadFace:'voc:4/23',q_what:'sen:12 questions/1',q_where:'sen:12 questions/4',q_when:'sen:12 questions/5',l_and:'sen:08 linking/3',l_because:'sen:08 linking/4',l_but:'sen:08 linking/5',bear:'sen:01 subject/80',ball:'voc:10/2',
-police:'sen:01 subject/24',thief:'sen:01 subject/59',cat:'voc:15/2',dog:'voc:15/4',bird:'sen:01 subject/91',
-boy:'sen:01 subject/1',girl:'sen:01 subject/2',
-eat:'voc:2/1',drink:'voc:2/2',sleep:'voc:2/7',happyBoy:'voc:4/12',happyGirl:'voc:4/13',sadBoy:'voc:4/22',
-apple:'voc:6/1',banana:'voc:6/3',bread:'voc:5/3',tree:'voc:27/26',house:'voc:24/18',car:'voc:10/9',
-glass:'bank:app bank/common itelms/glass.png',fullGlass:'voc:8/8',
+const P={'bear+sadFace':'new:sadteddy',
+wTop:'new:wTop',wUnder:'new:wUnder',wIn:'new:wIn',wSide:'new:wSide',wBehind:'new:wBehind',wBetween:'new:wBetween',
+girlOn:'voc:33/81',girlUnder:'new:girlunder',
+sc_treeTop:'new:treetop',sc_treeUnder:'new:treeunder',
+sc_police:'new:policecatch',sc_dogsCat:'new:dogscat',sc_catsBird:'new:catsbird',sc_ghosts:'new:ghosts',
+sc_boyEat:'new:eatapple',sc_girlEat:A+'6/1/2',sc_ateApple:'new:ateapple',sc_wantsApple:'new:wantapple',
+sc_eatDrink:'new:eatdrink',sc_cookSweep:'new:cooksweep',sc_catMouse:'new:scCatMouse',sc_jacket:'new:coldjacket',cake:'new:cake',bed:'new:bed',school:'new:school',sadFace:'voc:4/23',q_what:'sen:12 questions/1',q_where:'sen:12 questions/4',q_when:'sen:12 questions/5',l_and:'sen:08 linking/3',l_because:'sen:08 linking/4',l_but:'sen:08 linking/5',bear:'new:teddy',ball:'new:ball',
+police:'new:police',thief:'new:thief',cat:'new:cat',dog:'new:dog',bird:'new:bird',
+boy:'new:boy',girl:'new:girl',
+eat:'new:eat',drink:'new:drink',sleep:'new:sleep',happyBoy:'new:happyboy',happyGirl:'new:happygirl',sadBoy:'new:sadboy',
+apple:'new:apple',banana:'new:banana',bread:'new:bread',tree:'new:tree',house:'new:house',car:'new:car',
+glass:'new:glass',fullGlass:'new:water',
 };
 const sc=k=>[k,1,0,'المشهد','scene'];
 const help=k=>[k,1,0,'مساعدة من جملة','help'];
 const ITEMS=[
 // A. Place words: the worm and the apple (only the place changes)
-['S1','A','2:6','C','«فرجيني الدودة جوّا التفاحة»','جوّا',[['wIn',1,1],['wTop',1],['wUnder',1]]],
-['S2','A','2:6','C','«فرجيني الدودة فوق التفاحة»','فوق / على',[['wSide',1],['wTop',1,1],['wUnder',1]]],
-['S3','A','3:0','C','«فرجيني الدودة تحت التفاحة»','تحت',[['wTop',1],['wIn',1],['wUnder',1,1]]],
-['S4','A','3:6','C','«فرجيني الدودة جنب التفاحة»','جنب',[['wSide',1,1],['wBehind',1],['wIn',1]]],
-['S5','A','4:0','C','«فرجيني الدودة ورا التفاحة»','ورا',[['wSide',1],['wIn',1],['wBehind',1,1]]],
+['S1','A','2:6','C','«وين الدودة جوّا التفاحة؟»','جوّا',[['wIn',1,1],['wTop',1],['wUnder',1]]],
+['S2','A','2:6','C','«وين الدودة فوق التفاحة؟»','فوق / على',[['wSide',1],['wTop',1,1],['wUnder',1]]],
+['S3','A','3:0','C','«وين الدودة تحت التفاحة؟»','تحت',[['wTop',1],['wIn',1],['wUnder',1,1]]],
+['S4','A','3:6','C','«وين الدودة جنب التفاحة؟»','جنب',[['wSide',1,1],['wBehind',1],['wIn',1]]],
+['S5','A','4:0','C','«وين الدودة ورا التفاحة؟»','ورا',[['wSide',1],['wIn',1],['wBehind',1,1]]],
 ['S6','A','3:0','P','«وين الدودة؟»','فوق التفاحة / على التفاحة',[['wTop',1,1]]],
 ['S7','A','3:6','P','«وين البنت؟»','تحت الطاولة',[['girlUnder',1,1]]],
 ['S8','A','4:0','P','«وين الولد؟»','فوق الشجرة / عالشجرة',[sc('sc_treeTop')]],
@@ -68,8 +68,8 @@ const ITEMS=[
 ['S44','E','6:0','P','«كمّل: إذا شتّت الدنيا، …؟» (بلا صورة)','جملة جواب (منفتح الشمسية / منتبلل…)',[]],
 // F. Longer sentences: اللي, joining two sentences into one
 ['S45','F','5:0','P','(بطاقتين) «أنا بدي الولد اللي تحت الشجرة. وإنت بدك الولد …؟»','اللي فوق الشجرة',[sc('sc_treeUnder'),sc('sc_treeTop')]],
-['S46','F','6:0','C','«فرجيني الحيوان اللي عم يلحق الفارة»','القطة',[sc('sc_catMouse'),['mouse',1],['cat',1,1],['dog',1]]],
-['S47','F','7:0','C','«فرجيني الحيوان اللي القطة عم تلحقو»','الفارة',[sc('sc_catMouse'),['cat',1],['dog',1],['mouse',1,1]]],
+['S46','F','6:0','C','«وين الحيوان اللي عم يلحق الفارة؟»','القطة',[sc('sc_catMouse'),['mouse',1],['cat',1,1],['dog',1]]],
+['S47','F','7:0','C','«وين الحيوان اللي القطة عم تلحقو؟»','الفارة',[sc('sc_catMouse'),['cat',1],['dog',1],['mouse',1,1]]],
 ['S48','F','7:0','P','(بطاقتين) «أنا بدي القطط اللي مسكو العصفور. وإنت بدك القطة …؟»','اللي مسكوها الكلاب',[sc('sc_catsBird'),sc('sc_dogsCat')]],
 ['S49','F','8:0','P','«كمّل: لو عندي جناحات، …؟» (بلا صورة)','كنت طرت / كنت بطير',[]],
 ['S50','F','9:0','P','«قول الجملتين بجملة وحدة: الولد عم يركض. الولد لابس أحمر.»','الولد اللي لابس أحمر عم يركض',[]],
@@ -78,5 +78,5 @@ const ITEMS=[
 ['S53','F','12:0','P','«بجملة وحدة: الكلب لحق القطة. القطة كانت عم تاكل.»','لحق القطة اللي كانت عم تاكل / لمّا كانت عم تاكل لحقها',[]],
 ];
 // keys used inside joined cards
-Object.assign(P,{elephant:'voc:20/3',mouse:'voc:21/14'});
+Object.assign(P,{elephant:'new:elephant',mouse:'new:mouse'});
 if(typeof module!=='undefined')module.exports={P,ITEMS};

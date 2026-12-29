@@ -2,7 +2,7 @@
 // A: checklist (parent or therapist observation), rated 0 ما بيعمل / 1 أحياناً / 2 دايماً. [n, band, item]
 // B: what do you say? [n, age, situation (therapist says), right answers, picture key or '']
 // C: hints, joking and sayings. [n, age, what you say, question, right answers]
-const P={gift:'voc:11/16',ball:'voc:10/2',boyCry:'voc:4/7',doorbell:'voc:24/12',teacher:'voc:37/33',boyEat:'sen:advanced/6/1/1',grandma:'voc:9/6'};
+const P={gift:'new:gift',ball:'new:ball',boyCry:'new:cry',doorbell:'new:knock',teacher:'new:classroom',boyEat:'new:eat',grandma:'new:grandma'};
 const BANDS=[['1','1:0–1:11'],['2','2:0–2:11'],['3','3:0–3:11'],['4','4:0–5:11'],['6','6:0–8:11'],['9','9:0–12:11']];
 const A=[
 ['A1','1','بيطّلع عليك وبيبتسم لمّا تحكي معو'],
