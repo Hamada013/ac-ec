@@ -249,3 +249,10 @@ html.printing .rp{overflow:visible}
 /* «نمو طبيعي»: one tap marks a typically developing child for the research (text only, green when on) */
 .foot .grow2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill.typ{font-weight:600;background:var(--soft);border-color:#cfe8da;color:var(--g)}
+/* The recorded voice */
+.speak{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:#e6f3ec;color:#1e7046;display:grid;place-items:center;touch-action:manipulation}
+.speak.on{background:#2f8a5c;color:#fff}
+.speak:focus-visible{outline:3px solid #1e7046;outline-offset:3px}
+.model .speak{margin-top:12px}
+.card.named{border-color:#2f8a5c;box-shadow:0 0 0 4px #2f8a5c55}
+.asks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chip.on{background:#2f8a5c;color:#fff;border-color:#2f8a5c}

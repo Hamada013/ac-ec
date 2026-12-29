@@ -49,8 +49,8 @@ Rule: a plural target never sits next to a card of two. In spoken Arabic two bal
 | M19 | 7:0 | P | «هون في سكّينة وحدة، وهون في تلات …؟» | سكاكين (less familiar broken plural) | knife ×3 |
 | M20 | 7:0 | P | «هون في كرسي واحد، وهون في تلاتة …؟» | كراسي | chair ×3 (كلمة) |
 | M21 | 8:0 | P | «هون في شبّاك واحد، وهون في تلاتة …؟» | شبابيك | window ×3 |
-| M22 | 6:0 | P | made-up name for an unfamiliar animal: «هاد اسمو طُبّوز. هون في واحد، وهون في …؟» (2) | طبّوزين | raccoon ×1, ×2 (كلمة) |
-| M23 | 7:0 | P | same animal: «وهون في كتير …؟» | طبّوزات or طبابيز (any Arabic plural pattern) | raccoon ×4 |
+| M22 | 6:0 | P | made-up name for an unfamiliar animal: «هاد اسمو ميمو. هون في واحد، وهون في …؟» (2) | ميموين | creature ×1, ×2 (كلمة) |
+| M23 | 7:0 | P | same animal: «وهون في كتير …؟» | ميموات, ميموهات or ميمويات (any Arabic plural pattern) | creature ×4 |
 
 Where the ages come from:
 - **Sound feminine plural (-ات):** 80% correct at 3–4 years on this exact task (structured production), 92% at 7–8. Ravid & Farah found it at a plateau by age 3, and the most common form children use when they get a plural wrong.

@@ -91,7 +91,7 @@
 
   const ABOUT = { early: 'الفهم والتعبير عند الصغار', vocab: 'فهم الكلمات وتسميتها', morph: 'الجمع، المؤنث، الأفعال', sent: 'المكان، النفي، الأسئلة', rep: 'يعيد الجملة بعدك', story: 'قصتان بالصور', sound: 'المقاطع والأصوات', use: 'التواصل مع الناس' };
   let view = { screen: 'home' };
-  const render = () => { ({ home: renderHome, visit: renderVisit, run: renderRun, report: renderReport })[view.screen](); };
+  const render = () => { window.BatteryVoice?.stop(); ({ home: renderHome, visit: renderVisit, run: renderRun, report: renderReport })[view.screen](); };
   // ---- Report (assets/battery-report.js): the visit open on the visit page ----
   function renderReport() {
     const c = child(); if (!c) { view = { screen: 'home' }; return render(); }
@@ -168,6 +168,15 @@
     const inner = Array.from({ length: k.count || 1 }, () => `<img src="${esc(k.img)}" alt="" draggable="false">`).join('');  // card labels are review notes («كبير», «المشهد»…): never on the child's screen
     return tap ? `<button type="button" class="${cls}" data-card="${i}" aria-label="الصورة ${i + 1}" aria-pressed="${picked}">${inner}</button>` : `<div class="${cls}" aria-hidden="true">${inner}</div>`;
   };
+  const VO = window.BatteryVoice || { text: (s, i) => i.prompt, button: () => '', wire() {}, stop() {} };
+  const wordOf = k => 'word-' + k.img.split('/').pop().replace('.webp', '').replace('zait', 'oil');
+  // The recorded instruction goes before the first question of a part.
+  const introOf = (id, it, ans, sub) => {
+    if (sub.items.some(x => x.part === it.part && x.mode === it.mode && x.n !== it.n && ans[x.n] != null)) return null;
+    if (id === 'sound') return it.part === 'I' ? null : 'how-' + it.part;
+    if (id === 'use') return null;
+    return it.mode === 'tap' ? 'how-tap' : it.mode === 'repeat' ? 'how-repeat' : /…؟/.test(it.prompt) ? 'how-finish' : (it.cards || []).length ? 'how-say' : null;
+  };
   function renderRun() {
     if (view.sub === 'story') return renderStory();
     const c = child(), v = visit(c, true), id = view.sub, sub = SUB[id], age = ageAt(c, v, id);
@@ -206,7 +215,7 @@
     }
     $('app').innerHTML = `<header class="bar">${back}<div class="grow"><h1>${esc(sub.title)}</h1><small>${small}</small></div><span class="pill">الإجابات: ${done.length}</span></header>
       <main class="stage">
-        ${mode === 'rate' && !howLine ? '<div></div>' : `<div class="tell"><div class="grow">${howLine ? `<div class="how">${howLine}</div>` : ''}${mode === 'rate' ? '' : `<div class="say">${esc(it.prompt)}${tag}</div>`}${names}</div>${reveal}</div>`}
+        ${mode === 'rate' && !howLine ? '<div></div>' : `<div class="tell"><div class="grow">${howLine ? `<div class="how">${howLine}</div>` : ''}${mode === 'rate' ? '' : `<div class="say">${esc(VO.text(id, it, c))}${tag}</div>`}${names}</div>${mode === 'rate' ? '' : VO.button(id, it.n)}${reveal}</div>`}
         ${body}
         ${score}
       </main>
@@ -215,6 +224,7 @@
         <button type="button" class="arrow" id="fwd" aria-label="البند التالي" ${fwdN ? '' : 'disabled'}>${icon('fwd', 2.2)}</button></footer>`;
     fit();
     $('toVisit').onclick = () => { view = { screen: 'visit' }; render(); };
+    VO.wire(id, c, id === 'sound' && tap ? idx.map(i => ({ file: wordOf(cards[i]), card: i })) : [], introOf(id, it, ans, sub));
     if ($('reveal')) $('reveal').onclick = () => { const a = $('ans'); a.hidden = false; clearTimeout(renderRun.t); renderRun.t = setTimeout(() => { if ($('ans')) $('ans').hidden = true; }, 3000); };
     $('prev').onclick = () => { if (prevN) { view.n = prevN; render(); } };
     $('fwd').onclick = () => { if (fwdN) { view.n = fwdN; render(); } };
@@ -273,14 +283,14 @@
     if (view.tab === 'model' || view.tab === 'child') {
       const here = st.parts.filter(x => x.pic === p), links = a.links[sid] || [], feel = a.feel[sid] || [];
       let side;
-      if (view.tab === 'model') side = `<div class="model"><small>إنت بتقول:</small>${esc(st.model[p - 1])}</div>`;
+      if (view.tab === 'model') side = `<div class="model"><small>إنت بتقول:</small>${esc(st.model[p - 1])}${VO.button('story', sid + p)}</div>`;
       else if (view.extra) side = `<div class="sheet"><div class="sheet-head"><b>كلمات الربط والمشاعر</b><button type="button" class="ib" id="extraClose" aria-label="إغلاق">${icon('close')}</button></div>
         <div class="lbl">كلمات الربط</div><div class="chips">${sub.links.map(w => `<button type="button" class="chip" data-link="${esc(w)}" aria-pressed="${links.includes(w)}">${esc(w)}</button>`).join('')}</div>
         <div class="lbl">المشاعر والتفكير</div><div class="chips">${sub.feel.map(w => `<button type="button" class="chip" data-feel="${esc(w)}" aria-pressed="${feel.includes(w)}">${esc(w)}</button>`).join('')}</div></div>`;
       else {
         let grp = null, chips = '';
         for (const x of here) { if (x.group !== grp) { chips += `${grp ? '</div>' : ''}<div class="lbl">${esc(x.group)}</div><div class="chips">`; grp = x.group; } chips += `<button type="button" class="chip part" data-part="${esc(key(x))}" aria-pressed="${!!a.parts[key(x)]}">${esc(x.name)}<small>${esc(x.ok)}</small></button>`; }
-        side = `<button type="button" class="mark" id="mark" aria-expanded="${view.open}">علّم اللي قالو عن الصورة ${p}</button>
+        side = `<div class="asks"><button type="button" class="chip" data-speak="${st.model ? 'how-retell' : 'how-tell'}">احكيلي القصة</button><button type="button" class="chip" data-speak="how-more">وشو صار كمان؟</button></div><button type="button" class="mark" id="mark" aria-expanded="${view.open}">علّم اللي قالو عن الصورة ${p}</button>
           <div class="markpanel" ${view.open ? '' : 'hidden'}>${chips}${grp ? '</div>' : ''}
           <div class="extra-row"><button type="button" class="chip" id="extra">كلمات الربط والمشاعر (${links.length + feel.length})</button>
           <span class="errs"><button type="button" class="sbtn small plus" id="err" aria-label="خطأ قواعد واحد زيادة">${icon('plus', 2.6)}</button>أخطاء القواعد: <b>${a.errors[sid] || 0}</b></span></div></div>`;
@@ -290,7 +300,7 @@
         <div class="dots">${st.pictures.map((_, i) => `<button type="button" class="dot${view.tab === 'child' && marked(i + 1) ? ' done' : ''}" data-pic="${i + 1}" aria-current="${i + 1 === p}" aria-label="الصورة ${i + 1}">${i + 1}</button>`).join('')}</div>
         <button type="button" class="arrow" id="fwd" aria-label="الصورة التالية" ${p === st.pictures.length ? 'disabled' : ''}>${icon('fwd', 2.2)}</button></footer>`;
     } else if (view.tab === 'q') {
-      body = `<main class="story qs"><p class="hint">بعد ما يخلّص القصة: + صح، − غلط.</p>${st.questions.map(q => `<div class="q"><div class="t">${esc(q.prompt)}<small>${esc(q.answer)}</small></div>
+      body = `<main class="story qs"><p class="hint">بعد ما يخلّص القصة: + صح، − غلط.</p>${st.questions.map(q => `<div class="q">${VO.button('story', q.n)}<div class="t">${esc(q.prompt)}<small>${esc(q.answer)}</small></div>
         <button type="button" class="sbtn small plus" data-q="${q.n}" data-qv="1" aria-label="صح" aria-pressed="${a.q[q.n] === 1}">${icon('plus', 2.6)}</button><button type="button" class="sbtn small minus" data-q="${q.n}" data-qv="0" aria-label="خطأ" aria-pressed="${a.q[q.n] === 0}">${icon('minus', 2.6)}</button></div>`).join('')}</main><div></div>`;
     } else {
       const r = BM.storyScore(sub, st, a), lvl = { complete: 'كاملة', incomplete: 'ناقصة', sequence: 'تسلسل فقط' };
@@ -304,6 +314,7 @@
     $('app').innerHTML = `<header class="bar"><button type="button" class="ib" id="toVisit" aria-label="صفحة الزيارة" title="صفحة الزيارة">${icon('back')}</button>
       <div class="grow"><h1>${esc(sub.title)}: «${esc(st.title)}»</h1><small>القصة ${view.story + 1} من ${sub.stories.length}</small></div>
       <div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${view.tab === k}">${l}</button>`).join('')}</div></header>${body}`;
+    VO.wire('story', c);
     const go = patch => { Object.assign(view, patch); render(); };
     const keep = () => { v.updatedAt = new Date().toISOString(); save(); window.ACECCloud?.changed?.(v.id); };
     $('toVisit').onclick = () => go({ screen: 'visit' });

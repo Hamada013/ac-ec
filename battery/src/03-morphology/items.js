@@ -3,7 +3,7 @@ const P={sadGirl:'new:sadgirl',plate:'new:plate',pencil:'voc:14/36',pencilShort:
 hand:'new:hand',bath:'new:bathroom',dog:'new:dog',house:'new:house',teacher:'new:teacher',banana:'new:banana',knife:'voc:11/21',window:'new:window',
 happyBoy:'new:happyboy',happyGirl:'new:happygirl',sadBoy:'new:sadboy',bus:'new:bus',red:'new:red',flower:'new:flower',rooster:'new:rooster',hen:'new:chicken',bull:'new:bull',cow:'new:cow',
 cat:'new:cat',nose:'new:nose',doll:'new:doll',eat:'new:eat',drink:'new:drink',sleep:'new:sleep',play:'new:playout',wash:'new:wash',kick:'new:kick',cup:'new:cup',
-elephant:'new:elephant',chef:'new:cook',chair:'new:chair',raccoon:'new:creature',girlDrink:'new:girldrink',glass:'new:glass',fullGlass:'new:water',doorShut:'new:closed',doorOpen:'new:open',keys:'new:key',playground:'new:playground',driver:'new:driver',broom:'voc:11/19',family:'new:family',apple:'new:apple',mouse:'new:mouse',giraffe:'new:giraffe',painter:'new:painter',long:'voc:14/36',short:'voc:14/35'};
+elephant:'new:elephant',chef:'new:cook',chair:'new:chair',creature:'new:creature',girlDrink:'new:girldrink',glass:'new:glass',fullGlass:'new:water',doorShut:'new:closed',doorOpen:'new:open',keys:'new:key',playground:'new:playground',driver:'new:driver',broom:'voc:11/19',family:'new:family',apple:'new:apple',mouse:'new:mouse',giraffe:'new:giraffe',painter:'new:painter',long:'voc:14/36',short:'voc:14/35'};
 const ITEMS=[
 ['M1','A','2:6','C','«وين الطابات؟»','الطابات',[['ball',1],['ball',4,1]]],
 ['M2','A','2:6','C','«وين الطابة؟»','الطابة',[['ball',4],['ball',1,1]]],
@@ -26,8 +26,8 @@ const ITEMS=[
 ['M19','A','7:0','P','«هون في سكّينة وحدة، وهون في تلات …؟»','سكاكين',[['knife',1],['knife',3,1]]],
 ['M20','A','7:0','P','«هون في كرسي واحد، وهون في تلاتة …؟»','كراسي',[['chair',1],['chair',3,1]]],
 ['M21','A','8:0','P','«هون في شبّاك واحد، وهون في تلاتة …؟»','شبابيك',[['window',1],['window',3,1]]],
-['M22','A','6:0','P','«هاد اسمو طُبّوز. هون في واحد، وهون في …؟»','طبّوزين',[['raccoon',1],['raccoon',2,1]]],
-['M23','A','7:0','P','«وهون في كتير …؟»','طبّوزات / طبابيز',[['raccoon',4,1]]],
+['M22','A','6:0','P','«هاد اسمو ميمو. هون في واحد، وهون في …؟»','ميموين',[['creature',1],['creature',2,1]]],
+['M23','A','7:0','P','«وهون في كتير …؟»','ميموات / ميموهات / ميمويات',[['creature',4,1]]],
 ['M24','B','3:0','C','«وين البنت الصغيرة؟»','البنت الصغيرة',[['girl',1,0,'كبيرة','big'],['girl',1,1,'صغيرة','small'],['boy',1,0,'كبير','big'],['boy',1,0,'صغير','small']]],
 ['M25','B','3:6','P','«هاد الولد زعلان، وهي البنت …؟»','زعلانة',[['sadBoy',1],['sadGirl',1,1]]],
 ['M26','B','3:6','P','«هاد الولد مبسوط، وهي البنت …؟»','مبسوطة',[['happyBoy',1],['happyGirl',1,1]]],
