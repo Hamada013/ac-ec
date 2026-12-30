@@ -6,7 +6,7 @@
 //   node scripts/norms-check.mjs            check, and email when a target is reached
 //   node scripts/norms-check.mjs --dry      print the counts and the email, send nothing
 import tls from 'node:tls';
-import { visits, meta, setMeta, counts, GROUPS, groupLabel, TARGETS, WORD_GROUPS, wordGroupLabel, wordCounts } from './research-cloud.mjs';
+import { visits, meta, setMeta, counts, GROUPS, groupLabel, TARGETS, WORD_GROUPS, VOCAB_GROUPS, vocabGroupLabel, vocabCounts, wordGroupLabel, wordCounts } from './research-cloud.mjs';
 
 const dry = process.argv.includes('--dry');
 
@@ -28,10 +28,11 @@ function sendMail({ user, pass, to, subject, text }) {
   });
 }
 
-// Two studies (2026-12-22): the battery (19 groups) and first words (8 groups of 3 months, Arabic list).
+// Three studies: the battery (19 groups), first words (8 groups of 3 months, Arabic list), the vocabulary test (11 one-year groups, 2026-12-30).
 const STUDIES = [
   { id: 'battery', name: 'بطارية اللغة', full: 'بطارية اللغة العربية', groups: GROUPS.length, label: groupLabel, count: counts, workbook: 'node scripts/battery-workbook.mjs' },
-  { id: 'words', name: 'الكلمات الأولى', full: 'الكلمات الأولى', groups: WORD_GROUPS.length, label: wordGroupLabel, count: wordCounts, workbook: '' }
+  { id: 'words', name: 'الكلمات الأولى', full: 'الكلمات الأولى', groups: WORD_GROUPS.length, label: wordGroupLabel, count: wordCounts, workbook: '' },
+  { id: 'vocab', name: 'اختبار المفردات', full: 'اختبار المفردات', groups: VOCAB_GROUPS.length, label: vocabGroupLabel, count: vocabCounts, workbook: '' }
 ];
 const { MAIL_USER: user, MAIL_PASS: pass, MAIL_TO: to } = process.env;
 let failed = false;

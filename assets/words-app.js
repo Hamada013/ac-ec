@@ -5,8 +5,8 @@
      says, a third time clears it. Level II (16–30 months): one tap = says; then «does the child combine two words?».
    - «اختبار الطفل»: blocks of 10 words until the level's list ends (decided 2026-12-22, the user's design):
      1. naming first: one big picture, «شو هاد؟», the therapist taps + or − (the child's own forms count);
-     2. showing: the 10 pictures one by one with the word, twice; the therapist says each word (no recordings,
-        decided 2026-12-22);
+     2. showing: the 10 pictures one by one with the word, twice, spoken by the recorded voice (2026-12-30; Google AI Studio, the speaker
+        button says it again). Naming stays silent;
      3. understanding: 4 pictures of the block, «وين …؟», the child taps; each word comes twice with the pictures moved
         and counts only when both are right (a guess passes 1 time in 16). Understanding here is «after showing»
         (dynamic assessment), which is why naming comes first.
@@ -25,6 +25,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M5 13l4 4 10-11"/>',
     list: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
     child: '<circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/>',
+    sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
     undo: '<path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/>'
   };
   const icon = (k, w = 1.8) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
@@ -90,6 +91,19 @@
     return shuffle([block.find(x => x.id === target), ...others], rnd);
   }
 
+  // The recorded voice: the word while it is shown, and the question in the understanding step (sounds/words).
+  // Clips are loaded whole first (iPhone and iPad do not play a cached file by its address), a block ahead of time,
+  // so that they start inside the tap.
+  const voice = new Audio(), clips = new Map(); let said = '';
+  const clip = (x, v, kind) => `${v.lang === 'en' ? 'en-' : ''}${kind}-${x.id}.m4a`;
+  const fetchClip = f => { if (!clips.has(f)) clips.set(f, fetch('sounds/words/' + f).then(r => { if (!r.ok) throw Error(f); return r.blob(); }).then(b => { const u = URL.createObjectURL(b); clips.set(f, u); return u; }).catch(() => { clips.delete(f); return ''; })); return clips.get(f); };
+  const hush = () => { voice.pause(); said = ''; };
+  function speak(x, v, kind, again) {
+    const f = clip(x, v, kind), key = `${f}|${testOf(v).i}`; if (!again && said === key) return; said = key; voice.pause();
+    const start = u => { if (!u || said !== key) return; voice.src = u; voice.play().catch(() => { /* the speaker button is there */ }); }, u = fetchClip(f);
+    if (typeof u === 'string') start(u); else u.then(start);
+  }
+
   let view = { screen: 'home' };
   const go = patch => { view = { ...view, ...patch }; render(); };
   const render = () => ({ home: renderHome, start: renderStart, parent: renderParent, combine: renderCombine, name: renderTest, show: renderTest, comp: renderTest, rest: renderTest, report: renderReport })[view.screen]();
@@ -128,7 +142,7 @@
           <button type="button" class="mode" id="mParent">${icon('list', 1.6)}<b>قائمة الأهل</b><small>الأهل يحددون ما يفهمه الطفل وما يقوله</small><span class="st">${esc(parentState(v))}</span></button>
           <button type="button" class="mode" id="mTest">${icon('child', 1.6)}<b>اختبار الطفل</b><small>تسمية، ثم عرض الكلمات، ثم الفهم · 10 صور كل مرة</small><span class="st">${esc(testState(v))}</span></button>
         </div>
-        <div class="opts"><div class="seg" role="group" aria-label="المستوى">${lvl(1)}${lvl(2)}</div>
+        <div class="opts"><button type="button" class="btn" id="older">2½–12 سنة: اختبار المفردات</button><div class="seg" role="group" aria-label="المستوى">${lvl(1)}${lvl(2)}</div>
           <div class="seg" role="group" aria-label="لغة القائمة">${lng('ar', 'العربية')}${lng('en', 'English')}</div></div>
         <p class="hint">${v.level === 1 ? 'المستوى الأول: 90 كلمة.' : 'المستوى الثاني: 100 كلمة وسؤال الجمع بين كلمتين.'} القائمة الإنجليزية لطفل يتكلم الإنجليزية، ولها معاييرها الخاصة.</p>
       </main>
@@ -136,6 +150,7 @@
     $('home').onclick = () => go({ screen: 'home' });
     $('mParent').onclick = () => { const seen = v.parent.seen || [], k = cats(v).find(x => !seen.includes(x)) || cats(v)[0]; go({ screen: 'parent', cat: k }); };
     $('mTest').onclick = () => { const t = testOf(v); if (t.done) return go({ screen: 'report' }); go({ screen: t.phase }); };
+    $('older').onclick = () => { save(); location.href = 'vocab.html' + (DEMO ? '?demo' : '') + '#child'; };
     $('report').onclick = () => go({ screen: 'report' });
     document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { v.level = Number(b.dataset.level); touched(v); render(); });
     document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { v.lang = b.dataset.lang; touched(v); render(); });
@@ -212,17 +227,20 @@
       const x = block[t.i % n];
       html = head('العرض', `الصورة والكلمة · المرة ${t.i < n ? 'الأولى' : 'الثانية'}`) +
         `<main class="stage"><div class="one show"><img src="${pic(x)}" alt="" draggable="false"><b dir="auto">${esc(showOf(x, v))}</b></div>
-        <div class="score say"><span class="hint">قل الكلمة للطفل</span><button type="button" class="btn main" id="next">التالي</button></div></main>` +
+        <div class="score say"><button type="button" class="sbtn hearit" id="hear" aria-label="اسمع الكلمة">${icon('sound', 2)}</button><button type="button" class="btn main" id="next">التالي</button></div></main>` +
         foot('العرض', t.i, 2 * n, t.i > 0);
     } else {
       const order = trials(v, t.block, block), k = t.i, target = order[k], x = block.find(y => y.id === target), opts = options(v, t.block, k, target, block);
       html = head('الفهم', 'الطفل يضغط على الصورة') +
         `<main class="stage"><div class="four" id="four">${opts.map(o => `<button type="button" class="wcard" data-pick="${o.id}" aria-label="صورة"><img src="${pic(o)}" alt="" draggable="false"></button>`).join('')}</div>
-        <p class="asking" dir="auto">${esc(askOf(x, v))}</p></main>` +
+        <div class="score say"><button type="button" class="sbtn hearit" id="hear" aria-label="اسمع السؤال">${icon('sound', 2)}</button><p class="asking" dir="auto">${esc(askOf(x, v))}</p></div></main>` +
         foot('الفهم', k, order.length, k > 0);
     }
     $('app').innerHTML = html;
-    $('toStart').onclick = () => go({ screen: 'start' });
+    const heard = t.phase === 'show' ? [block[t.i % n], 'w'] : t.phase === 'comp' ? [block.find(y => y.id === trials(v, t.block, block)[t.i]), 'q'] : null;
+    block.forEach(y => { fetchClip(clip(y, v, 'w')); fetchClip(clip(y, v, 'q')); });
+    if (heard) { speak(heard[0], v, heard[1]); $('hear').onclick = () => speak(heard[0], v, heard[1], true); } else hush();
+    $('toStart').onclick = () => { hush(); go({ screen: 'start' }); };
     const next = () => { touched(v); render(); };
     if (t.phase === 'name') {
       document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
@@ -286,7 +304,7 @@
   const FRIENDS = ['cat', 'dog', 'frog', 'bird', 'butterfly'];
   let since = 0;
   function visitor() { if (++since < 7 || !window.SenbFun) return; since = 0; setTimeout(() => window.SenbFun.surprise(), 450); }
-  function party(then) { const F = window.SenbFun; F?.dismiss(); if (!F) return then(); F.celebrate('none', true).then(then); }
+  function party(then) { hush(); const F = window.SenbFun; F?.dismiss(); if (!F) return then(); F.celebrate('none', true).then(then); }
 
   window.WordsApp = { store: () => store, child, visit, save, render, ageOf, months, uid, listOf, blocksOf, testOf, data: D,
     open: id => { store.activeChild = id; save(); go({ screen: 'start' }); } };

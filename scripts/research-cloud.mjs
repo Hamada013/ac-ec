@@ -88,6 +88,17 @@ export const counts = list => { const n = GROUPS.map(() => 0); for (const v of f
 export const WORD_GROUPS = [[8, 10], [11, 13], [14, 16], [17, 19], [20, 22], [23, 25], [26, 28], [29, 30]];
 export const wordGroupLabel = g => `${WORD_GROUPS[g][0]}–${WORD_GROUPS[g][1]} شهراً`;
 export const wordGroupOf = m => m == null || m < 8 || m > 30 ? null : Math.min(7, Math.floor((m - 8) / 3));
+// ---- The vocabulary test (2026-12-30): research/vocab/visits, one-year groups from 2:6 to 12:11; a visit counts when naming is finished ----
+export const VOCAB_GROUPS = [[30, 35], ...[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(y => [y * 12, y * 12 + 11])];
+export const vocabGroupLabel = g => g ? `${g + 2} ${g > 8 ? "سنة" : "سنوات"}` : '2½ سنة';
+export function vocabCounts(list) {
+  const seen = new Set(), n = VOCAB_GROUPS.map(() => 0);
+  for (const v of list.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)))) {
+    const m = v.normAge ?? v.age, g = VOCAB_GROUPS.findIndex(([a, b]) => m >= a && m <= b); if (m == null || g < 0 || !v.typical || v.scores?.name == null) continue;
+    const k = `${v.child}|${g}`; if (seen.has(k)) continue; seen.add(k); n[g]++;
+  }
+  return n;
+}
 export function wordCounts(list) {
   const seen = new Set(), n = WORD_GROUPS.map(() => 0);
   for (const v of list.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)))) {

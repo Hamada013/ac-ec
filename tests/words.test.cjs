@@ -14,6 +14,7 @@ for (const x of items) {
   for (const k of ['w', 'q', 'ew', 'eq']) assert.ok(ASK[x.id]?.[k], `${x.id}: ${k}`);
   assert.ok(x.ar && x.en, `${x.id}: Arabic and English words`);
   assert.ok(fs.existsSync(path.join(root, `images/words/${x.id}.webp`)), `${x.id}: picture`);
+  for (const k of ['w', 'q', 'en-w', 'en-q']) assert.ok(fs.statSync(path.join(root, `sounds/words/${k}-${x.id}.m4a`)).size > 1500, `${x.id}: sound ${k}`);
 }
 // Each block of 10 has at least 4 words, so the 4-picture sets never run short.
 for (const list of [l1, l2]) for (let i = 0; i < list.length; i += 10) assert.ok(list.slice(i, i + 10).length >= 4);

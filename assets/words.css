@@ -63,7 +63,7 @@
 
 /* 2026-12-30: big question for the therapist, centred buttons, list marked when not finished */
 .btn{justify-content:center}
-.score.say{align-items:center}
+.score.say{align-items:center;flex-wrap:wrap}.sbtn.hearit{border-color:var(--g);color:var(--g)}
 .hint.mid{text-align:center;margin:0}
 .asking{margin:0;text-align:center;font-size:clamp(24px,3vw,34px);font-weight:700;color:var(--ink)}
 .wpart{margin:0;padding:8px 14px;border-radius:12px;background:#eef5fa;color:#22506e;font-size:15px}

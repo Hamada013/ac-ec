@@ -11,7 +11,9 @@
    Needs assets/speech-cloud.js, WordsApp and WordsReport. */
 (() => {
   'use strict';
-  const FORM = 'first-words', TITLE = 'الكلمات الأولى', UNLINKED = 'speech-forms-unlinked', PENDING = 'words-research-pending';
+  // The vocabulary test (assets/vocab-report.js, 2026-12-30) uses this same file with its own names in window.CLOUD_FORM.
+  const F = window.CLOUD_FORM || {}, LIST = F.list || 'words', STUDY = F.study || 'words';
+  const FORM = F.form || 'first-words', TITLE = F.title || 'الكلمات الأولى', UNLINKED = 'speech-forms-unlinked', PENDING = STUDY + '-research-pending';
   const A = () => window.WordsApp, R = () => window.WordsReport, cloud = () => window.SpeechCloud;
   const DEMO = location.protocol === 'file:' || new URLSearchParams(location.search).has('demo');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,6 +24,7 @@
 
   // ---- One visit as the board's sections ----
   function sections(c, v) {
+    if (F.sections) return F.sections(c, v, ctx());
     const D = R().data(c, v, ctx()); if (D.empty) return [];
     const part = D.parent && D.left ? [{ label: 'قائمة الأهل', value: `لم تكتمل: بقي ${D.left} من ${D.groupsAll} مجموعات` }] : [];
     const p = (a, b) => `${R().pct(a, b)}% · ${a} من ${b} كلمة`;
@@ -48,7 +51,7 @@
   async function send(list, auto) {
     const c = A()?.child(); if (!c || !cloud() || DEMO) return;
     if (!c.cloudId) { if (!auto) pick(); return; }
-    list = (list || c.words || []).filter(v => sections(c, v).length);
+    list = (list || c[LIST] || []).filter(v => sections(c, v).length);
     if (!list.length) { if (!auto) say('لا شيء للإرسال بعد: سجّل إجابات أولاً.'); return; }
     if (auto && !(await cloud().user().catch(() => null))) return;
     if (!auto) say('جارٍ الحفظ في ملف الحالة…');
@@ -66,7 +69,7 @@
   }
   let timer = 0;
   function changed(id, now) {
-    const c = A()?.child(), v = c?.words?.find(x => x.id === id); if (!v) return;
+    const c = A()?.child(), v = c?.[LIST]?.find(x => x.id === id); if (!v) return;
     clearTimeout(timer); timer = setTimeout(() => { if (c.cloudId) send([v], true); if (c.typical) research(c, [v]); }, now ? 0 : 4000);
   }
 
@@ -92,6 +95,7 @@
   function record(c, v) {
     const age = A().months(c.dob, v.date); if (age == null) return null;
     const D = R().data(c, v, ctx()); if (D.empty) return null;
+    if (F.record) return { study: STUDY, version: 1, typical: true, child: (c.researchKey ||= rid()), sex: c.gender || '', age, weeks: c.weeks || null, lang: v.lang || 'ar', month: v.date.slice(0, 7), ...F.record(c, v, D), sent: new Date().toISOString() };
     const t = (v.tests || {})[v.level] || {};
     return { study: 'words', version: 1, typical: true, child: (c.researchKey ||= rid()), sex: c.gender || '', age, normAge: A().ageOf(c, v.date), weeks: c.weeks || null,
       level: v.level, lang: v.lang, month: v.date.slice(0, 7), marks: JSON.parse(JSON.stringify(v.parent?.marks || {})), complete: D.complete, combine: D.combine,
@@ -107,7 +111,7 @@
       if (!(await cloud().user())) return;
       const { store, db } = await cloud().load();
       for (const v of list) {
-        const ref = store.doc(db, 'research', 'words', 'visits', v.id), r = c.typical ? record(c, v) : null;
+        const ref = store.doc(db, 'research', STUDY, 'visits', v.id), r = c.typical ? record(c, v) : null;
         if (r) await store.setDoc(ref, r); else await store.deleteDoc(ref);
         pending.delete(key(v));
       }
@@ -115,10 +119,10 @@
     } catch { /* offline: tried again on the next start */ }
     put(PENDING, [...pending]);
   }
-  const study = c => research(c, (c.words || []).filter(v => !R().data(c, v, ctx()).empty));
+  const study = c => research(c, (c[LIST] || []).filter(v => !R().data(c, v, ctx()).empty));
   async function flush() {
     const left = get(PENDING, []); if (!left.length || DEMO || !cloud()) return;
-    for (const c of A().store().children) { const vs = (c.words || []).filter(v => left.includes(`${c.id}|${v.id}`)); if (vs.length) await research(c, vs); }
+    for (const c of A().store().children) { const vs = (c[LIST] || []).filter(v => left.includes(`${c.id}|${v.id}`)); if (vs.length) await research(c, vs); }
   }
   const typicalPill = c => DEMO || !c?.typical ? '' : '<span class="pill typ" title="من تاريخ الحالة: موافقة الأهل ونمو طبيعي. تُرسل الزيارات للبحث بلا اسم.">ضمن البحث</span>';
 

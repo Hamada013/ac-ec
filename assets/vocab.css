@@ -1,0 +1,27 @@
+/* The vocabulary test, 2:6–12:11 (2026-12-30): on top of battery.css and words.css. */
+.vstart{min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:safe center}
+.vtop{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.vparts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:min(1080px,100%)}
+.vpart{position:relative;min-height:112px;border:2px solid var(--line);border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center}
+.vpart b{font-size:20px;line-height:1.35}.vpart small{color:var(--mute);font-size:14px}
+.vpart.done{border-color:var(--g);background:var(--soft)}.vpart.going{border-color:#2f73a8}
+.vpart.out{background:var(--bg)}.vpart.out b{color:var(--mute);font-weight:600}.vpart:disabled{cursor:default;border-style:dashed}
+.vpart .ok{position:absolute;top:8px;inset-inline-end:8px;color:var(--g)}.vpart .ok svg{width:20px;height:20px}
+.stage.vmain{grid-template-rows:minmax(0,1fr)}
+.vstage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:10px}
+.vstage .four{width:min(100%,calc((100dvh - 290px) * 1.2))}
+.vstage .score{flex-wrap:wrap;align-items:center;min-height:68px}
+.vstage .score #count{display:flex;gap:14px}.vstage .score #count[hidden]{display:none}
+.vword{align-self:center;text-align:center;font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1.35}
+.vstage [hidden]{display:none}a.btn{text-decoration:none;color:var(--ink)}
+.vword small{display:block;margin-bottom:.35em;font-size:clamp(20px,2.6vw,28px);font-weight:500;color:var(--mute)}
+.vtip{margin:0;text-align:center;color:var(--mute);font-size:16px;line-height:1.5;min-height:24px}.vtip b{color:var(--ink)}
+#eye[aria-pressed=true]{background:var(--soft);border-color:var(--g);color:#1e7046}
+.sbtn.num{border-color:#3b4a5e;color:#3b4a5e;font-size:28px;font-weight:800}
+.vtog{min-width:120px;min-height:60px;border-width:2px}.vtog[aria-pressed=true]{background:var(--soft);border-color:var(--g);color:#1e7046}
+.vmean{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:16px}
+.vmiss{display:grid;gap:6px;font-size:15px}.vmiss p{margin:0}.vmiss b{margin-inline-end:6px}
+.vcount{display:flex;gap:14px;flex-wrap:wrap}.wrep .chart-legend{flex-wrap:wrap}
+@media (max-width:900px){.vparts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.vparts{grid-template-columns:repeat(2,minmax(0,1fr))}.vpart{min-height:84px}.vpart b{font-size:17px}.vstart{justify-content:flex-start}}
+@media print{.vstage{display:none}}
