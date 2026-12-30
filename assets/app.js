@@ -73,7 +73,7 @@ function reportHTML(child,a){
  <article class="rep-page"><header class="rep-head"><img src="icons/logo.webp" width="58" height="58" alt=""><div><h1>تقرير الفهم السمعي والتعبير التواصلي</h1><p><b dir="auto">${esc(child.name)}</b> · ${age===null?'':esc(M.arabicAge(age))} · <span dir="ltr">${esc(a.date)}</span></p></div></header>
  ${run.length?`<div class="results">${run.map(summary).join('')}</div><section class="rep-block"><h3>أين الطفل الآن</h3>${bars}</section>${visits.length>1?`<section class="rep-block"><h3>تقدم الطفل</h3>${C.progress(visits)}</section>`:''}${lists}`:'<p class="muted">لم تُسجَّل إجابات في هذه الزيارة.</p>'}
  <section class="rep-block"><h3>ملاحظات الأخصائي</h3><textarea id="clinicianNote" class="no-print" aria-label="ملاحظات الأخصائي" placeholder="اكتب ملاحظاتك وتوصياتك">${esc(a.clinicianNote||'')}</textarea><p class="print-only" dir="auto">${esc(a.clinicianNote||'')}</p></section>
- <footer class="rep-foot"><p>العمر اللغوي تقدير من ترتيب المهارات، وليس درجة معيارية. يفسّره الأخصائي مع بقية التقييم.</p><p>Ahmad Ghanem · Speech and Language Pathology · Latakia - Syria</p></footer></article>`;
+ <footer class="rep-foot"><p>العمر اللغوي تقدير من ترتيب المهارات، وليس درجة معيارية. يفسّره الأخصائي مع بقية التقييم.</p><p>اختصاصي الكلام واللغة أحمد غانم · اللاذقية - سوريا</p></footer></article>`;
 }
 function openReport(id){const child=activeChild(),a=findAssessment(child,id);if(!a)return;view.reportId=id;rememberScroll();$('report').innerHTML=reportHTML(child,a);$('report').hidden=false;$('app').hidden=true;scrollTo(0,0);window.ACECCloud?.changed(a.id,true);}
 function closeReport(){$('report').hidden=true;$('app').hidden=false;render();}
