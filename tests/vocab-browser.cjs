@@ -10,8 +10,8 @@ const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 
   await page.route(/gstatic|googleapis/, r => r.abort());
   const shot = n => out && page.screenshot({ path: `${out}/${kind}-${w}-${n}.png` });
   const fits = async n => { const o = await page.evaluate(() => { const bad = [...document.querySelectorAll('#app button,#app .vword,#app .vtip,#app h1,#app .asking')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < -1); }).map(e => e.id || e.textContent.trim().slice(0, 25)); return bad.concat([...document.querySelectorAll('.four img,.one img')].filter(i => i.complete && i.getBoundingClientRect().height < 60).map(() => 'small picture')); }); if (o.length) errors.push(`${n}: does not fit: ${o.join(' | ')}`); };
-  // The new-words part is not open yet: play it here with pictures that exist.
-  await page.route('**/assets/vocab-data.js', async r => { let t = fs.readFileSync(root + '/assets/vocab-data.js', 'utf8'); ['fan', 'ladder', 'bee', 'ring'].forEach((p, i) => { t = t.replace(`"pic":"new${i + 1}"`, `"pic":"${p}"`); }); r.fulfill({ contentType: 'text/javascript', body: t.replace('"ready":false', '"ready":true') }); });
+  // Notes every clip the page speaks, by its name.
+  await page.addInitScript(() => { window.PLAYED = []; const N = new Map(), F = fetch; window.fetch = async (...a) => { const r = await F(...a), b = r.blob.bind(r); r.blob = async () => { const x = await b(); N.set(x, String(a[0]).split('/').pop().replace('.m4a', '')); return x; }; return r; }; const C = URL.createObjectURL; URL.createObjectURL = x => { const u = C.call(URL, x); N.set(u, N.get(x)); return u; }; HTMLMediaElement.prototype.play = function () { const n = N.get(this.src); if (n) PLAYED.push(n); return Promise.resolve(); }; });
   await page.clock.install({ time: new Date('2026-09-02T10:00:00') });
   // Knows the words up to an age (in months), school words now and then: a child who learns between the visits.
   const knows = (n, top) => page.evaluate(([n, top]) => { const p = VOCAB.parts.find(q => q.items.some(x => x.n === n)), x = p.items.find(y => y.n === n), i = Number(n.slice(1)); return p.id === 'school' ? i % (top > 80 ? 2 : 3) === 0 : x.age <= top - ({ say: x.pic ? 0 : 12, odd: 6, score: 18, two: 12 }[p.mode] || 0) || i % 5 === 0; }, [n, top]);
@@ -37,7 +37,8 @@ const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 
   await page.goto(base + '/words.html?demo'); await page.click('[data-kid]'); await page.click('#older'); await page.waitForSelector('.vparts');
   await page.goto(base + '/vocab.html?demo'); await fits('home'); await page.click('[data-kid="demoV"]'); await fits('start'); await shot('start');
   await page.click('#goOn'); await page.click('[data-v="0"]'); await page.click('#undo'); assert.ok(await page.isDisabled('#undo'), 'back one step clears the answer');
-  await play(true); await page.waitForTimeout(150); await shot('report-1');
+  assert.deepStrictEqual(await page.evaluate(() => PLAYED), [], 'naming is silent'); await page.click('#hear'); await page.waitForTimeout(200); assert.strictEqual((await page.evaluate(() => PLAYED)).join(), 'N0');
+  await play(true); const spoke = await page.evaluate(() => PLAYED); for (const k of ['P', 'F1', 'F1u', 'F0', 'O0', 'O00', 'C', 'D', 'M1', 'M2', 'S', 'A', 'T']) assert.ok(spoke.some(n => /\d/.test(k) ? n === k : n[0] === k), `the voice asks ${k}`); await page.waitForTimeout(150); await shot('report-1');
   // Comes back another day: a second visit, then the report with the visit before.
   await page.reload(); await page.click('[data-kid="demoV"]'); assert.strictEqual(await page.locator('.vpart.done').count(), 10, 'saved after opening again'); await shot('start-done');
   await page.clock.setSystemTime(new Date('2026-12-30T10:00:00')); await page.reload(); await page.click('[data-kid="demoV"]'); assert.strictEqual(await page.locator('.vpart.done').count(), 0);

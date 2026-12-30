@@ -23,5 +23,5 @@
 .vmiss{display:grid;gap:6px;font-size:15px}.vmiss p{margin:0}.vmiss b{margin-inline-end:6px}
 .vcount{display:flex;gap:14px;flex-wrap:wrap}.wrep .chart-legend{flex-wrap:wrap}
 @media (max-width:900px){.vparts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:560px){.vparts{grid-template-columns:repeat(2,minmax(0,1fr))}.vpart{min-height:84px}.vpart b{font-size:17px}.vstart{justify-content:flex-start}}
+@media (max-width:560px){.vstage .sbtn{width:74px}.vstage .score{gap:12px}.vparts{grid-template-columns:repeat(2,minmax(0,1fr))}.vpart{min-height:84px}.vpart b{font-size:17px}.vstart{justify-content:flex-start}}
 @media print{.vstage{display:none}}

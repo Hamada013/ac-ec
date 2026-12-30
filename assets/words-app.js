@@ -91,18 +91,9 @@
     return shuffle([block.find(x => x.id === target), ...others], rnd);
   }
 
-  // The recorded voice: the word while it is shown, and the question in the understanding step (sounds/words).
-  // Clips are loaded whole first (iPhone and iPad do not play a cached file by its address), a block ahead of time,
-  // so that they start inside the tap.
-  const voice = new Audio(), clips = new Map(); let said = '';
-  const clip = (x, v, kind) => `${v.lang === 'en' ? 'en-' : ''}${kind}-${x.id}.m4a`;
-  const fetchClip = f => { if (!clips.has(f)) clips.set(f, fetch('sounds/words/' + f).then(r => { if (!r.ok) throw Error(f); return r.blob(); }).then(b => { const u = URL.createObjectURL(b); clips.set(f, u); return u; }).catch(() => { clips.delete(f); return ''; })); return clips.get(f); };
-  const hush = () => { voice.pause(); said = ''; };
-  function speak(x, v, kind, again) {
-    const f = clip(x, v, kind), key = `${f}|${testOf(v).i}`; if (!again && said === key) return; said = key; voice.pause();
-    const start = u => { if (!u || said !== key) return; voice.src = u; voice.play().catch(() => { /* the speaker button is there */ }); }, u = fetchClip(f);
-    if (typeof u === 'string') start(u); else u.then(start);
-  }
+  // The recorded voice (assets/clip-voice.js): the word while it is shown, and the question in the understanding step.
+  const CV = window.ClipVoice, hush = CV.hush, clip = (x, v, kind) => `words/${v.lang === 'en' ? 'en-' : ''}${kind}-${x.id}`;
+  const speak = (x, v, kind, again) => CV.speak(clip(x, v, kind), testOf(v).i, again);
 
   let view = { screen: 'home' };
   const go = patch => { view = { ...view, ...patch }; render(); };
@@ -238,7 +229,7 @@
     }
     $('app').innerHTML = html;
     const heard = t.phase === 'show' ? [block[t.i % n], 'w'] : t.phase === 'comp' ? [block.find(y => y.id === trials(v, t.block, block)[t.i]), 'q'] : null;
-    block.forEach(y => { fetchClip(clip(y, v, 'w')); fetchClip(clip(y, v, 'q')); });
+    block.forEach(y => { CV.load(clip(y, v, 'w')); CV.load(clip(y, v, 'q')); });
     if (heard) { speak(heard[0], v, heard[1]); $('hear').onclick = () => speak(heard[0], v, heard[1], true); } else hush();
     $('toStart').onclick = () => { hush(); go({ screen: 'start' }); };
     const next = () => { touched(v); render(); };

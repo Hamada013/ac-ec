@@ -7,6 +7,8 @@
      still be opened by hand. Everything is saved after each answer, so the test can stop and go on another day.
    - A child who reads must not read the accepted answer: from 6:0 (or with no birth date) it is hidden until the
      therapist presses the eye, and hidden again on the next item.
+   - The recorded voice asks each question (assets/clip-voice.js, sounds/vocab); the speaker button says it again. In
+     naming it speaks only when the button is pressed, and never says the word.
    - The child never sees right or wrong. The new-words part waits for its pictures (VOCAB part 'fresh', ready).
    Children and visits are kept with the battery's children (same storage key), as child.vocab.
    Report: assets/vocab-report.js. Case file and research: assets/words-cloud.js with window.CLOUD_FORM. */
@@ -20,6 +22,7 @@
   const P = {
     home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>', back: '<path d="M9 6l6 6-6 6"/>', check: '<path d="M5 13l4 4 10-11"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
     undo: '<path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/>', redo: '<path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/>'
   };
   const icon = (k, w = 1.8) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
@@ -75,9 +78,13 @@
   const shuffle = (a, key) => { const rnd = seed(key); rnd(); a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const src = p => `images/vocab/${p}.webp`, img = p => `<img src="${src(p)}" alt="" draggable="false">`;
 
+  // The voice of one item: ask() draws the speaker button, hear() speaks (at once unless `quiet`) and wires the button.
+  const CV = window.ClipVoice, ASK = `<button type="button" class="sbtn hearit" id="hear" aria-label="اسمع السؤال">${icon('sound', 2)}</button>`;
+  const hear = (f, key, quiet, next = []) => { CV.load('vocab/' + f); next.forEach(n => CV.load('vocab/' + n)); if (quiet) CV.hush(); else CV.speak('vocab/' + f, key); $('hear').onclick = () => CV.speak('vocab/' + f, key, true); };
+
   let view = { screen: 'home' }, clock = 0;
   const go = patch => { view = { ...view, ...patch }; render(); };
-  const render = () => { clearInterval(clock); ({ home: renderHome, start: renderStart, part: renderPart, rest: renderRest, report: renderReport })[view.screen](); };
+  const render = () => { clearInterval(clock); if (view.screen !== 'part') CV.hush(); ({ home: renderHome, start: renderStart, part: renderPart, rest: renderRest, report: renderReport })[view.screen](); };
 
   // ---- Home: the children on this device ----
   function renderHome() {
@@ -133,8 +140,10 @@
     else if (p.mode === 'score') { stage = `<div class="vword"><small>${esc(p.ask)}</small>${esc(x.w)}</div>`; score = [0, 1, 2].map(n => `<button type="button" class="sbtn num" data-v="${n}">${n}</button>`).join(''); tip = `<b>2</b>: ${esc(x.two)}<br><b>1</b>: ${esc(x.one)}`; }
     else { const on = held?.on || []; stage = `<div class="vword"><small>${esc(p.ask)}</small>${esc(x.w)}</div>`; tip = `<b>1</b>: ${esc(x.a)}<br><b>2</b>: ${esc(x.b)}`;
       score = [1, 2].map(n => `<button type="button" class="btn vtog" data-tog="${n}" aria-pressed="${on.includes(n)}">المعنى ${n}</button>`).join('') + '<button type="button" class="btn main" id="next">التالي</button>'; }
-    frame(c, v, p, title, `<div class="vstage" data-n="${x.n}">${stage}<div class="score">${score}</div><p class="vtip" id="tip">${tip && reads && view.tip !== x.n ? '' : tip}</p></div>`, s.log.length > 0 || !!held?.pick, `البند ${s.log.length + 1}`, tip && reads);
+    frame(c, v, p, title, `<div class="vstage" data-n="${x.n}">${stage}<div class="score">${ASK}${score}</div><p class="vtip" id="tip">${tip && reads && view.tip !== x.n ? '' : tip}</p></div>`, s.log.length > 0 || !!held?.pick, `البند ${s.log.length + 1}`, tip && reads);
     if ($('eye')) $('eye').onclick = () => { view.tip = view.tip === x.n ? null : x.n; $('tip').innerHTML = view.tip ? tip : ''; $('eye').setAttribute('aria-pressed', !!view.tip); };
+    const f = p.id === 'name' ? (PEOPLE.includes(x.pic) ? 'N00' : 'N0') : p.mode === 'odd' ? (held?.pick ? 'O00' : 'O0') : x.n, after = p.items[p.items.indexOf(x) + 1];
+    hear(f, x.n, p.id === 'name', p.mode === 'odd' ? ['O00'] : p.id === 'name' || !after ? [] : [after.n]);
     const give = (n, pick) => { s.a[x.n] = n; if (pick) s.k[x.n] = pick; s.log.push(x.n); view.hold = null; touched(v);
       if (state(c, v, p).done) return finish(c, v, p); visitor(); render(); };
     let lock = false;
@@ -160,10 +169,11 @@
   function renderMinute(c, v, p, s) {
     const x = p.items.find(y => s.a[y.n] == null), i = p.items.indexOf(x); let n = 0, left = 60, on = false;
     frame(c, v, p, esc(p.ar), `<div class="vstage"><div class="vword"><small>قول كل ال${esc(x.w)} يلي بتعرفها</small><span id="cnt">0</span><small id="left" role="timer">60</small></div>
-      <div class="score"><button type="button" class="btn main" id="begin">ابدأ الدقيقة</button><span id="count" hidden>${PM('كلمة صحيحة', 'إنقاص كلمة')}</span><button type="button" class="btn" id="next" hidden>التالي</button></div><p class="vtip">اضغط + لكل كلمة صحيحة. الكلمة المكررة لا تُحسب.</p></div>`, i > 0, `${i + 1} من ${p.items.length}`);
+      <div class="score">${ASK}<button type="button" class="btn main" id="begin">ابدأ الدقيقة</button><span id="count" hidden>${PM('كلمة صحيحة', 'إنقاص كلمة')}</span><button type="button" class="btn" id="next" hidden>التالي</button></div><p class="vtip">اضغط + لكل كلمة صحيحة. الكلمة المكررة لا تُحسب.</p></div>`, i > 0, `${i + 1} من ${p.items.length}`);
+    hear(x.n, x.n);
     const show = () => { $('cnt').textContent = n; $('left').textContent = left; };
     const over = () => { clearInterval(clock); on = false; $('left').textContent = 'انتهى الوقت'; $('next').hidden = false; };
-    $('begin').onclick = () => { on = true; $('begin').hidden = true; $('count').hidden = false; const end = Date.now() + 60000; clock = setInterval(() => { left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (left) show(); else over(); }, 250); };
+    $('begin').onclick = () => { CV.hush(); $('hear').hidden = true; on = true; $('begin').hidden = true; $('count').hidden = false; const end = Date.now() + 60000; clock = setInterval(() => { left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (left) show(); else over(); }, 250); };
     document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { n = Math.max(0, n + (b.dataset.v === '1' ? 1 : -1)); $('cnt').textContent = n; });
     $('next').onclick = () => { s.a[x.n] = n; s.log.push(x.n); touched(v); if (state(c, v, p).done) finish(c, v, p); else render(); };
     $('undo').onclick = () => { const k = s.log.pop(); if (k) { delete s.a[k]; touched(v); render(); } };
@@ -173,9 +183,11 @@
   function renderFresh(c, v, p, s) {
     const steps = FRESH(p), k = s.at || 0, [step, x] = steps[k], pics = p.items.map(y => y.pic);
     frame(c, v, p, step === 'teach' ? esc(x.w) : step === 'find' ? `وين ${esc(x.w)}؟` : 'شو اسمو؟',
-      step === 'teach' ? `<div class="vstage"><div class="one">${img(x.pic)}</div><div class="score"><button type="button" class="btn main" id="next">التالي</button></div><p class="vtip">قل ثلاث مرات: «هاد <b>${esc(x.w)}</b>. قول معي: <b>${esc(x.w)}</b>».</p></div>`
-        : step === 'find' ? `<div class="vstage">${four(pics, `${v.id}|${x.n}`)}<div class="score"><p class="asking">وين ${esc(x.w)}؟</p></div><p class="vtip"></p></div>`
-          : `<div class="vstage"><div class="one">${img(x.pic)}</div><div class="score">${PM('قال الاسم', 'لم يقله')}</div><p class="vtip">الاسم: <b>${esc(x.w)}</b>. يُقبل اختلاف صوت واحد.</p></div>`, k > 0, `${k + 1} من ${steps.length}`);
+      step === 'teach' ? `<div class="vstage"><div class="one">${img(x.pic)}</div><div class="score">${ASK}<button type="button" class="btn main" id="next">التالي</button></div><p class="vtip">الطفل يعيد الاسم: <b>${esc(x.w)}</b></p></div>`
+        : step === 'find' ? `<div class="vstage">${four(pics, `${v.id}|${x.n}`)}<div class="score">${ASK}<p class="asking">وين ${esc(x.w)}؟</p></div><p class="vtip"></p></div>`
+          : `<div class="vstage"><div class="one">${img(x.pic)}</div><div class="score">${ASK}${PM('قال الاسم', 'لم يقله')}</div><p class="vtip">الاسم: <b>${esc(x.w)}</b>. يُقبل اختلاف صوت واحد.</p></div>`, k > 0, `${k + 1} من ${steps.length}`);
+    const file = ([q, y]) => q === 'teach' ? y.n : q === 'find' ? y.n + 'u' : 'F0';
+    hear(file(steps[k]), k, false, steps[k + 1] ? [file(steps[k + 1])] : []);
     const on = () => { s.at = k + 1; touched(v); if (state(c, v, p).done) finish(c, v, p); else render(); };
     let lock = false;
     if ($('next')) $('next').onclick = on;
@@ -222,7 +234,7 @@
   // Fun from the battery: a friend passes now and then, a party at the end of a part.
   let since = 0;
   function visitor() { if (++since < 8 || !window.SenbFun) return; since = 0; setTimeout(() => window.SenbFun.surprise(), 450); }
-  function party(then) { const F = window.SenbFun; F?.dismiss?.(); if (!F) return then(); $('app').inert = true; F.celebrate('none', true).then(() => { $('app').inert = false; then(); }); }
+  function party(then) { CV.hush(); const F = window.SenbFun; F?.dismiss?.(); if (!F) return then(); $('app').inert = true; F.celebrate('none', true).then(() => { $('app').inert = false; then(); }); }
 
   window.WordsApp = window.VocabApp = { store: () => store, child, visit, save, render, ageOf, months, uid, data: V, ctx,
     open: id => { store.activeChild = id; save(); go({ screen: 'start' }); } };

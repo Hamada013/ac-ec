@@ -10,6 +10,8 @@ for (const p of V.parts) { let last = 0;
     const pics = [x.pic, ...(x.others || [])].filter(Boolean); assert.strictEqual(new Set(pics).size, pics.length, `${x.n}: four different pictures`);
     for (const k of pics) assert.ok(fs.existsSync(`${root}/images/vocab/${k}.webp`), `${x.n}: picture ${k}`);
   } }
+const clips = ['N0', 'N00', 'O0', 'O00', 'F0', ...V.parts.filter(p => !['name', 'odd'].includes(p.id)).flatMap(p => p.items.flatMap(x => p.mode === 'fresh' ? [x.n, x.n + 'u'] : [x.n]))];
+for (const c of clips) assert.ok(fs.statSync(`${root}/sounds/vocab/${c}.m4a`).size > 1500, `sound ${c}`);
 // The report's numbers, with the real page code and a small stand-in for the browser.
 global.window = { VOCAB: V, BatteryModel: M }; global.localStorage = { getItem: () => null, setItem() {} };
 require('../assets/vocab-report.js');
