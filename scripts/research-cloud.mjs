@@ -92,6 +92,7 @@ export function wordCounts(list) {
   const seen = new Set(), n = WORD_GROUPS.map(() => 0);
   for (const v of list.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)))) {
     const g = wordGroupOf(v.normAge ?? v.age); if (g === null || !v.typical || v.lang !== 'ar') continue;
+    if (v.complete === false && !v.scores?.tested) continue; // a parents' list that was not finished
     const k = `${v.child}|${g}`; if (seen.has(k)) continue; seen.add(k); n[g]++;
   }
   return n;

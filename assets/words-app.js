@@ -61,6 +61,15 @@
   const listOf = v => D.items.filter(x => x.lv.includes(String(v.level)));
   const cats = v => Object.keys(D.cats).filter(k => listOf(v).some(x => x.cat === k));
   const wordOf = (x, v) => v.lang === 'en' ? x.en : x.ar;
+  // The question that fits each word («مين عم ينام؟», «مين عم يقول لأ؟»), in assets/words-ask.js with the word as it is shown.
+  const ASK = window.WORDS_ASK, askOf = (x, v) => ASK[x.id][v.lang === 'en' ? 'eq' : 'q'], showOf = (x, v) => ASK[x.id][v.lang === 'en' ? 'ew' : 'w'];
+  const nameAsk = (x, v) => { const en = v.lang === 'en', k = x.id[0]; if (x.id === 'r4') return en ? 'What happened to the food?' : 'شو صار بالأكل؟';
+    return k === 's' ? (en ? 'What does it say?' : x.id === 's5' ? 'شو بتعمل السيارة؟' : 'شو بيقول؟') : k === 'r' ? (en ? 'What is he saying?' : 'شو عم يقول؟') : k === 'p' ? (en ? 'Who is this?' : 'مين هاد؟')
+      : k === 'v' ? (en ? 'What is he doing?' : 'شو عم يعمل؟') : k !== 'd' ? (en ? 'What is this?' : 'شو هاد؟') : /^d(9|1[012])$/.test(x.id) ? (en ? 'Where is it?' : x.id === 'd9' || x.id === 'd10' ? 'وين الدودة؟' : 'وين البنت؟')
+      : /^d1[34]$/.test(x.id) ? (en ? 'What is she saying?' : 'شو عم تقول؟') : (en ? 'What is it like?' : { d1: 'كيف هالدبدوب؟', d2: 'كيف هالدبدوب؟', d3: 'كيف الكاسة؟', d4: 'كيف المي؟' }[x.id] || 'كيف الولد؟'); };
+  // Pictures that would both answer the question are never shown together (checked 2026-12-30).
+  const GIRLS = ['d11', 'd12', 'd13', 'd14'], NOT_WITH = { d1: ['d2'], d2: ['d1'], d6: ['d7', 'd8', ...GIRLS], d7: ['d5', 'd6', ...GIRLS], v10: ['v11'], v11: ['v10'] };
+  const clash = (target, other) => (NOT_WITH[target] || []).includes(other);
   const blocksOf = v => { const l = listOf(v), out = []; for (let i = 0; i < l.length; i += 10) out.push(l.slice(i, i + 10)); return out; };
   const testOf = v => ((v.tests ||= {})[v.level] ||= { block: 0, phase: 'name', i: 0, name: {}, comp: {}, done: false });
   const touched = v => { v.updatedAt = new Date().toISOString(); save(); window.WordsCloud?.changed?.(v.id); };
@@ -77,7 +86,7 @@
     return [...shuffle(ids, rnd), ...shuffle(ids, rnd)];
   }
   function options(v, b, k, target, block) {
-    const rnd = seed(`${v.id}|${v.level}|${b}|${k}`), others = shuffle(block.filter(x => x.id !== target), rnd).slice(0, 3);
+    const rnd = seed(`${v.id}|${v.level}|${b}|${k}`), others = shuffle(block.filter(x => x.id !== target && !clash(target, x.id)), rnd).slice(0, 3);
     return shuffle([block.find(x => x.id === target), ...others], rnd);
   }
 
@@ -195,21 +204,21 @@
     view.cheered = false;
     if (t.phase === 'name') {
       const x = block[t.i];
-      html = head('شو هاد؟', `التسمية · الكلمة: <b dir="auto">${esc(wordOf(x, v))}</b> · تُقبل كلمة الطفل الخاصة`) +
+      html = head(esc(nameAsk(x, v)), `الكلمة: <b dir="auto">${esc(wordOf(x, v))}</b>`) +
         `<main class="stage"><div class="one"><img src="${pic(x)}" alt="" draggable="false"></div>
-        <div class="score" role="group" aria-label="التقييم"><button type="button" class="sbtn plus" data-v="1" aria-label="سمّاها">${icon('plus', 2.6)}</button><button type="button" class="sbtn minus" data-v="0" aria-label="لم يسمّها">${icon('minus', 2.6)}</button></div></main>` +
+        <div class="score" role="group" aria-label="التقييم"><button type="button" class="sbtn plus" data-v="1" aria-label="سمّاها">${icon('plus', 2.6)}</button><button type="button" class="sbtn minus" data-v="0" aria-label="لم يسمّها">${icon('minus', 2.6)}</button></div><p class="hint mid">تُقبل كلمة الطفل الخاصة</p></main>` +
         foot('التسمية', t.i, n, t.i > 0 || t.block > 0);
     } else if (t.phase === 'show') {
       const x = block[t.i % n];
       html = head('العرض', `الصورة والكلمة · المرة ${t.i < n ? 'الأولى' : 'الثانية'}`) +
-        `<main class="stage"><div class="one show"><img src="${pic(x)}" alt="" draggable="false"><b dir="auto">${esc(wordOf(x, v))}</b></div>
-        <div class="score"><span class="hint">قل الكلمة للطفل</span><button type="button" class="btn main" id="next">التالي</button></div></main>` +
+        `<main class="stage"><div class="one show"><img src="${pic(x)}" alt="" draggable="false"><b dir="auto">${esc(showOf(x, v))}</b></div>
+        <div class="score say"><span class="hint">قل الكلمة للطفل</span><button type="button" class="btn main" id="next">التالي</button></div></main>` +
         foot('العرض', t.i, 2 * n, t.i > 0);
     } else {
       const order = trials(v, t.block, block), k = t.i, target = order[k], x = block.find(y => y.id === target), opts = options(v, t.block, k, target, block);
-      html = head(`${v.lang === 'en' ? 'Where is the' : 'وين'} ${esc(wordOf(x, v))}؟`, 'الفهم · الطفل يضغط على الصورة') +
+      html = head('الفهم', 'الطفل يضغط على الصورة') +
         `<main class="stage"><div class="four" id="four">${opts.map(o => `<button type="button" class="wcard" data-pick="${o.id}" aria-label="صورة"><img src="${pic(o)}" alt="" draggable="false"></button>`).join('')}</div>
-        <div class="score"><span class="hint">قل للطفل: «${esc(v.lang === 'en' ? 'Where is the' : 'وين')} ${esc(wordOf(x, v))}؟»</span></div></main>` +
+        <p class="asking" dir="auto">${esc(askOf(x, v))}</p></main>` +
         foot('الفهم', k, order.length, k > 0);
     }
     $('app').innerHTML = html;
@@ -248,6 +257,7 @@
   // ---- Report (assets/words-report.js) ----
   function renderReport() {
     const c = child(); if (!c) return go({ screen: 'home' });
+    window.SenbFun?.dismiss();
     const v = visit(c, false); if (!v) return go({ screen: 'start' });
     window.WordsReport.render($('app'), c, v, { listOf, blocksOf, ageOf, back: () => go({ screen: 'start' }) });
     window.WordsCloud?.changed?.(v.id, true);
@@ -256,7 +266,8 @@
   // Cards as big as the stage allows (parents' list).
   function fitGrid() {
     const g = $('wgrid'); if (!g) return;
-    const n = g.children.length, r = g.getBoundingClientRect(), gap = 12;
+    const n = g.children.length, box = g.parentElement, cs = getComputedStyle(box), gap = 12;
+    const r = { width: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), height: box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) };
     let best = { s: 0, cols: 4 };
     for (let cols = 2; cols <= 8; cols++) { const rows = Math.ceil(n / cols), s = Math.min((r.width - gap * (cols - 1)) / cols, (r.height - gap * (rows - 1)) / rows / 1.18); if (s > best.s) best = { s, cols }; }
     g.style.setProperty('--cols', best.cols); g.style.setProperty('--s', `${Math.floor(Math.min(best.s, 230))}px`);

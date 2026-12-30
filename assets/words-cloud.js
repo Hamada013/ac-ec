@@ -23,6 +23,7 @@
   // ---- One visit as the board's sections ----
   function sections(c, v) {
     const D = R().data(c, v, ctx()); if (D.empty) return [];
+    const part = D.parent && D.left ? [{ label: 'قائمة الأهل', value: `لم تكتمل: بقي ${D.left} من ${D.groupsAll} مجموعات` }] : [];
     const p = (a, b) => `${R().pct(a, b)}% · ${a} من ${b} كلمة`;
     const res = [];
     if (D.parent && v.level === 1) res.push({ label: 'يفهم (قائمة الأهل)', value: p(D.und.length, D.n) });
@@ -37,7 +38,7 @@
       { title: 'الجمع بين كلمتين', items: D.combine ? [{ label: 'يجمع كلمتين معاً', value: CMB[D.combine] }] : [] },
       { title: 'مؤشرات', items: D.flags.map(f => ({ label: 'للمتابعة', value: f })) },
       { title: 'الأهداف المقترحة', items: D.goals.map((g, i) => ({ label: String(i + 1), value: g })) },
-      { title: 'معلومات الاختبار', items: [{ label: 'المستوى', value: v.level === 1 ? 'المستوى الأول (8–18 شهراً)' : 'المستوى الثاني (16–30 شهراً)' }, { label: 'لغة القائمة', value: v.lang === 'en' ? 'الإنجليزية' : 'العربية' },
+      { title: 'معلومات الاختبار', items: [...part, { label: 'المستوى', value: v.level === 1 ? 'المستوى الأول (8–18 شهراً)' : 'المستوى الثاني (16–30 شهراً)' }, { label: 'لغة القائمة', value: v.lang === 'en' ? 'الإنجليزية' : 'العربية' },
         { label: 'الطريقة', value: [D.parent ? 'قائمة الأهل' : '', D.test ? 'اختبار الطفل (التسمية ثم العرض ثم الفهم)' : ''].filter(Boolean).join(' + ') }] }
     ].filter(s => s.items.length);
   }
@@ -93,7 +94,7 @@
     const D = R().data(c, v, ctx()); if (D.empty) return null;
     const t = (v.tests || {})[v.level] || {};
     return { study: 'words', version: 1, typical: true, child: (c.researchKey ||= rid()), sex: c.gender || '', age, normAge: A().ageOf(c, v.date), weeks: c.weeks || null,
-      level: v.level, lang: v.lang, month: v.date.slice(0, 7), marks: JSON.parse(JSON.stringify(v.parent?.marks || {})), combine: D.combine,
+      level: v.level, lang: v.lang, month: v.date.slice(0, 7), marks: JSON.parse(JSON.stringify(v.parent?.marks || {})), complete: D.complete, combine: D.combine,
       name: JSON.parse(JSON.stringify(t.name || {})), comp: JSON.parse(JSON.stringify(t.comp || {})),
       scores: { n: D.n, und: D.parent && v.level === 1 ? D.und.length : null, says: D.parent ? D.says.length : null, named: D.test ? D.named.length : null, tested: D.tested.length, comp: D.test ? D.compOk.length : null, twice: D.twice.length },
       sent: new Date().toISOString() };
