@@ -13,7 +13,7 @@
 .vstage .score{flex-wrap:wrap;align-items:center;min-height:68px}
 .vstage .score #count{display:flex;gap:14px}.vstage .score #count[hidden]{display:none}
 .vword{align-self:center;text-align:center;font-size:clamp(40px,8vw,84px);font-weight:800;line-height:1.35}
-.vstage [hidden]{display:none}a.btn{text-decoration:none;color:var(--ink)}
+.vstage [hidden]{display:none}
 .vword small{display:block;margin-bottom:.35em;font-size:clamp(20px,2.6vw,28px);font-weight:500;color:var(--mute)}
 .vtip{margin:0;text-align:center;color:var(--mute);font-size:16px;line-height:1.5;min-height:24px}.vtip b{color:var(--ink)}
 #eye[aria-pressed=true]{background:var(--soft);border-color:var(--g);color:#1e7046}
